@@ -1,74 +1,150 @@
 ---
-import { siteConfig } from "../config";
-
-const hasProjects = siteConfig.projects && siteConfig.projects.length > 0;
-const hasExperience = siteConfig.experience && siteConfig.experience.length > 0;
-const hasEducation = siteConfig.education && siteConfig.education.length > 0;
+import { site } from "../content";
 ---
 
-<header
-  id="header"
-  class="fixed top-0 left-0 right-0 z-50 hidden md:block transition-all duration-300"
->
-  <nav class="max-w-7xl mx-auto px-8 py-4">
-    <ul class="flex items-center gap-8 justify-center">
-      <li>
-        <a
-          href="#about"
-          class="text-gray-700 hover:text-black transition-colors font-medium"
-        >
-          About
-        </a>
-      </li>
-      {
-        hasExperience && (
-          <li>
-            <a
-              href="#experience"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Experience
-            </a>
-          </li>
-        )
-      }
-      {
-        hasProjects && (
-          <li>
-            <a
-              href="#projects"
-              class="text-gray-700 hover:text-black transition-colors font-medium"
-            >
-              Projects
-            </a>
-          </li>
-        )
-      }
-      <li>
-        <a
-          href="#contact"
-          class="text-gray-700 hover:text-black transition-colors font-medium"
-        >
-          Contact
-        </a>
-      </li>
-    </ul>
-  </nav>
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a href="#top" class="hdr__name" aria-label={`${site.name}, back to top`}>
+      <span>Abdulwahid</span><span class="hdr__last">Hussen</span>
+    </a>
+    <nav aria-label="Sections" class="hdr__nav">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="layer" type="button" aria-pressed="false" aria-label="System view" data-layer-toggle aria-describedby="layer-hint">
+      <span class="layer__opt" data-opt="surface">Surface</span>
+      <span class="layer__track" aria-hidden="true"><span class="layer__knob"></span></span>
+      <span class="layer__opt" data-opt="system">System</span>
+    </button>
+    <span id="layer-hint" class="sr-only">Switch between the product view and the engineering view of this site. Shortcut: S.</span>
+  </div>
 </header>
 
-<script>
-  window.addEventListener("scroll", () => {
-    const header = document.getElementById("header");
-    if (window.scrollY > 100) {
-      header?.classList.add("bg-white/80", "backdrop-blur-sm");
-    } else {
-      header?.classList.remove("bg-white/80", "backdrop-blur-sm");
-    }
-  });
-</script>
-
 <style>
-  html {
-    scroll-behavior: smooth;
+  .hdr {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .hdr__in {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 3rem);
+    padding-block: 1.1rem;
+  }
+  .hdr__in > * {
+    pointer-events: auto;
+  }
+  .hdr::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  :global(html.is-scrolled) .hdr::before {
+    opacity: 1;
+  }
+  .hdr__name {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-stretch: 70%;
+    font-size: 1.15rem;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    display: inline-flex;
+    gap: 0.3em;
+    justify-self: start;
+    mix-blend-mode: normal;
+  }
+  .hdr__last {
+    color: var(--muted);
+  }
+  .hdr__nav {
+    display: flex;
+    gap: 1.6rem;
+    font-family: var(--f-display);
+    font-stretch: 85%;
+    font-weight: 560;
+    font-size: 1rem;
+  }
+  .hdr__nav a {
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.5s var(--ease);
+  }
+  .hdr__nav a:hover {
+    background-size: 100% 1px;
+  }
+
+  .layer {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--f-code);
+    font-size: 0.8rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    color: var(--fg);
+  }
+  .layer__opt {
+    transition: color 0.3s;
+  }
+  .layer__opt[data-opt="system"],
+  :global(html[data-layer="system"]) .layer__opt[data-opt="surface"] {
+    color: var(--muted);
+  }
+  :global(html[data-layer="system"]) .layer__opt[data-opt="system"] {
+    color: var(--fg);
+  }
+  .layer__track {
+    width: 2.1rem;
+    height: 1.1rem;
+    border-radius: 999px;
+    background: var(--fg);
+    position: relative;
+  }
+  .layer__knob {
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--amber);
+    transition: translate 0.5s var(--ease);
+  }
+  :global(html[data-layer="system"]) .layer__knob {
+    translate: 1rem 0;
+  }
+
+  @media (max-width: 720px) {
+    .hdr__last {
+      display: none;
+    }
+    .hdr__nav {
+      gap: 0.9rem;
+      font-size: 0.92rem;
+    }
+    .hdr__in {
+      gap: 0.9rem;
+    }
+    .layer {
+      padding: 0.45rem;
+    }
+    .layer__opt {
+      display: none;
+    }
   }
 </style>

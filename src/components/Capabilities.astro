@@ -1,0 +1,148 @@
+---
+import { capabilities } from "../content";
+import Diagram from "./Diagram.astro";
+---
+
+<section class="caps" id="build" aria-labelledby="caps-title">
+  <div class="wrap">
+    <h2 id="caps-title" class="section-title caps__title">What I build</h2>
+
+    <div class="caps__grid" data-caps>
+      <ol class="caps__list">
+        {
+          capabilities.map((c, i) => (
+            <li class:list={["cap", i === 0 && "is-on"]} data-cap={c.id}>
+              <h3 class="cap__word" tabindex="0">{c.word}</h3>
+              <p class="cap__line">{c.line}</p>
+              <div class="cap__inline">
+                <Diagram kind={c.diagram} />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="caps__stage" aria-hidden="true">
+        <div class="caps__sticky">
+          {
+            capabilities.map((c, i) => (
+              <div class:list={["caps__panel", i === 0 && "is-on"]} data-panel={c.id}>
+                <Diagram kind={c.diagram} />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .caps {
+    padding-block: clamp(5rem, 10vw, 9rem);
+    border-top: 1px solid var(--rule);
+  }
+  .caps__title {
+    margin: 0 0 clamp(2.5rem, 6vw, 5rem);
+  }
+  .caps__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .caps__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cap {
+    padding-block: clamp(1.4rem, 3vw, 2.4rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .cap:first-child {
+    border-top: 1px solid var(--rule);
+  }
+  .cap__word {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: var(--t-4);
+    line-height: 0.95;
+    font-weight: 380;
+    font-stretch: 62%;
+    color: var(--muted);
+    letter-spacing: -0.01em;
+    cursor: default;
+    transition:
+      font-stretch 0.9s var(--ease),
+      font-weight 0.9s var(--ease),
+      color 0.5s;
+    outline-offset: 6px;
+  }
+  .cap.is-on .cap__word {
+    font-stretch: 125%;
+    font-weight: 800;
+    color: var(--fg);
+  }
+  .cap__line {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--muted);
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      opacity 0.5s,
+      margin 0.6s var(--ease);
+    height: 0;
+    overflow: hidden;
+  }
+  .cap.is-on .cap__line {
+    height: auto;
+    opacity: 1;
+    margin-top: 1rem;
+    color: var(--fg);
+  }
+  .cap__inline {
+    display: none;
+  }
+
+  .caps__sticky {
+    position: sticky;
+    top: 22vh;
+    aspect-ratio: 420 / 300;
+  }
+  .caps__panel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .caps__panel.is-on {
+    opacity: 1;
+  }
+
+  @media (max-width: 860px) {
+    .cap.is-on .cap__word {
+      font-stretch: 108%;
+    }
+    .caps__grid {
+      grid-template-columns: 1fr;
+    }
+    .caps__stage {
+      display: none;
+    }
+    .cap__inline {
+      display: block;
+      max-width: 26rem;
+      margin-top: 1.25rem;
+    }
+    .cap:not(.is-on) .cap__inline {
+      display: none;
+    }
+  }
+  :global(html:not(.js)) .cap__line {
+    height: auto;
+    opacity: 1;
+    margin-top: 1rem;
+  }
+</style>

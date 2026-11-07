@@ -1,12 +1,228 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/source-serif-4/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/noto-serif-ethiopic/700.css";
 
-body {
-  font-family: 'Inter', sans-serif;
-  background: #fafafa;
-  color: #1e293b;
-  min-height: 100vh;
+/* ------------------------------------------------------------------
+   Tokens
+   Two layers share one set of names. "surface" is the product a person
+   sees; "system" is the machinery underneath. The whole page can flip.
+------------------------------------------------------------------- */
+:root {
+  --paper: #e3e5df;
+  --paper-2: #d6d9d1;
+  --ink: #151715;
+  --graphite: #535852;
+  --film: #0d2427;
+  --film-2: #123236;
+  --phosphor: #a6e6d6;
+  --phosphor-dim: #5f9c8f;
+  --amber: #f2c14e;
+
+  --bg: var(--paper);
+  --bg-2: var(--paper-2);
+  --fg: var(--ink);
+  --muted: var(--graphite);
+  --rule: color-mix(in oklab, var(--ink) 18%, transparent);
+  --mark: var(--amber);
+
+  --f-display: "Archivo Variable", "Arial Narrow", sans-serif;
+  --f-body: "Source Serif 4 Variable", Georgia, serif;
+  --f-code: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* fluid scale, ~1.333 */
+  --t-0: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --t-1: clamp(1.05rem, 1rem + 0.25vw, 1.2rem);
+  --t-2: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  --t-3: clamp(1.9rem, 1.5rem + 1.6vw, 3rem);
+  --t-4: clamp(2.8rem, 2rem + 4vw, 6rem);
+  --t-5: clamp(3.1rem, 1rem + 8.4vw, 10.5rem);
+
+  --gutter: clamp(1.25rem, 0.8rem + 2.4vw, 3rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out */
+  --dur: 0.9s;
+
+  color-scheme: light;
+}
+
+html[data-layer="system"] {
+  --bg: var(--film);
+  --bg-2: var(--film-2);
+  --fg: var(--phosphor);
+  --muted: var(--phosphor-dim);
+  --rule: color-mix(in oklab, var(--phosphor) 22%, transparent);
+  color-scheme: dark;
 }
 
 html {
-  scroll-behavior: smooth;
+  background: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.6s var(--ease), color 0.6s var(--ease);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--f-body);
+  font-size: var(--t-1);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.display {
+  font-family: var(--f-display);
+  font-weight: 760;
+  font-stretch: 100%;
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+}
+
+.code {
+  font-family: var(--f-code);
+  font-size: 0.82em;
+  letter-spacing: 0;
+}
+
+.section-title {
+  font-family: var(--f-display);
+  font-size: var(--t-4);
+  font-weight: 720;
+  font-stretch: 78%;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  max-width: 14ch;
+}
+
+.lede {
+  font-size: var(--t-2);
+  line-height: 1.4;
+  max-width: 34ch;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--mark);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  font-family: var(--f-code);
+  font-size: var(--t-0);
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* Things that only exist in one layer */
+.only-system {
+  display: none !important;
+}
+html[data-layer="system"] .only-system {
+  display: revert !important;
+}
+html[data-layer="system"] .only-surface {
+  display: none !important;
+}
+
+/* ------------------------------------------------------------------
+   Lens: a surface layer with a system layer clipped on top of it.
+------------------------------------------------------------------- */
+.lens {
+  position: relative;
+  --lx: 50%;
+  --ly: 50%;
+  --lr: 0px;
+  isolation: isolate;
+}
+.lens__system {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  clip-path: circle(var(--lr) at var(--lx) var(--ly));
+  background: var(--film);
+  color: var(--phosphor);
+  pointer-events: none;
+  z-index: 2;
+}
+.lens__ring {
+  position: absolute;
+  left: var(--lx);
+  top: var(--ly);
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid var(--amber);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.lens.is-active .lens__ring {
+  opacity: 1;
+}
+html[data-layer="system"] .lens__system {
+  clip-path: inset(0);
+  transition: clip-path 0.8s var(--ease);
+}
+html[data-layer="system"] .lens__ring {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }

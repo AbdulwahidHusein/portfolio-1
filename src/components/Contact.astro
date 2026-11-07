@@ -1,145 +1,249 @@
 ---
+import { site, projects, roles, capabilities, about } from "../content";
+
+// Everything the in-page agent is allowed to know. Nothing else.
+const knowledge = {
+  name: site.name,
+  first: site.name.split(" ")[0],
+  email: site.social.email,
+  github: site.social.github,
+  linkedin: site.social.linkedin,
+  location: site.location,
+  endpoint: site.agentEndpoint ?? null,
+  capabilities: capabilities.map((c) => ({ word: c.word, line: c.line })),
+  projects: projects.map((p) => ({
+    name: p.name,
+    problem: p.problem,
+    contribution: p.contribution ?? null,
+    stack: p.stack,
+    link: p.link ?? null,
+  })),
+  roles: roles.map((r) => ({ company: r.company, title: r.title, dates: r.dates, summary: r.summary })),
+  about: about.paragraphs,
+};
+
+const starters = [
+  "What does he build?",
+  "Tell me about Work Lens",
+  "What’s his backend experience?",
+  "I’d like an introduction",
+];
 ---
 
-<section id="contact" class="py-24 bg-white">
-  <div class="max-w-4xl mx-auto px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-start">
-      <div>
-        <h2 class="text-4xl font-bold text-gray-900 mb-6">Let's Build Something<br/><span class="text-blue-600">Intelligent.</span></h2>
-        <p class="text-lg text-gray-600 leading-relaxed mb-8">
-          Have a complex problem that needs an elegant solution? I'm always open to discussing AI architecture, backend systems, or new opportunities.
-        </p>
-        
-        <div class="space-y-4 text-gray-600">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-            </div>
-            <span>abdulwahidhussen750@gmail.com</span>
-          </div>
-         
-        </div>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact__grid">
+    <div class="contact__intro">
+      <h2 id="contact-title" class="section-title">Ask first, then say hello</h2>
+      <p class="contact__lede">
+        This is a small agent that knows what’s on this site and nothing else. Ask it about my work, or ask it to
+        introduce you. It writes the email so you don’t have to.
+      </p>
+      <ul class="direct">
+        <li><a href={`mailto:${site.social.email}`}>{site.social.email}</a></li>
+        <li><a href={site.social.github} target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href={site.social.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+      </ul>
+    </div>
+
+    <div class="console" data-agent>
+      <div class="console__bar">
+        <span class="console__dot" aria-hidden="true"></span>
+        <span>Answers from this site only</span>
       </div>
-
-      <form id="contact-form" class="space-y-8">
-        <div class="group">
-          <label for="name" class="block text-sm font-medium text-gray-500 mb-1 transition-colors group-focus-within:text-blue-600">Name</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            required
-            class="w-full py-3 border-b-2 border-gray-200 focus:border-blue-600 transition-colors outline-none bg-transparent placeholder-gray-300"
-            placeholder="John Doe"
-          />
-        </div>
-
-        <div class="group">
-          <label for="contact" class="block text-sm font-medium text-gray-500 mb-1 transition-colors group-focus-within:text-blue-600">Contact Info</label>
-          <input
-            type="text"
-            id="contact"
-            name="contact"
-            required
-            class="w-full py-3 border-b-2 border-gray-200 focus:border-blue-600 transition-colors outline-none bg-transparent placeholder-gray-300"
-            placeholder="email@example.com"
-          />
-        </div>
-
-        <div class="group">
-          <label for="message" class="block text-sm font-medium text-gray-500 mb-1 transition-colors group-focus-within:text-blue-600">Message</label>
-          <textarea
-            id="message"
-            name="message"
-            rows="3"
-            required
-            class="w-full py-3 border-b-2 border-gray-200 focus:border-blue-600 transition-colors outline-none bg-transparent placeholder-gray-300 resize-none"
-            placeholder="Tell me about your project..."
-          ></textarea>
-        </div>
-
-        <button
-          type="submit"
-          id="submit-btn"
-          class="group w-full bg-gray-900 text-white font-medium py-4 rounded-lg hover:bg-blue-600 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-gray-200 hover:shadow-blue-200"
-        >
-          <span>Send Message</span>
-          <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-          </svg>
-        </button>
-
-        <div id="status-message" class="hidden text-center p-4 rounded-lg text-sm font-medium"></div>
+      <ol class="console__log" data-lenis-prevent aria-live="polite" aria-label="Conversation" data-log>
+        <li class="msg msg--agent">{`Hi. I can tell you what ${knowledge.first} builds, walk through a project, or set up an introduction. What would help?`}</li>
+      </ol>
+      <div class="console__chips" data-chips>
+        {starters.map((s) => <button type="button" class="chip">{s}</button>)}
+      </div>
+      <form class="console__form" data-form novalidate>
+        <label for="ask" class="sr-only">Your question</label>
+        <input id="ask" name="q" autocomplete="off" placeholder="Ask about his work…" maxlength="400" />
+        <button type="submit">Ask</button>
       </form>
     </div>
   </div>
+  <script type="application/json" id="agent-knowledge" set:html={JSON.stringify(knowledge)} />
 </section>
 
-<script>
-  const form = document.getElementById('contact-form') as HTMLFormElement;
-  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
-  const statusMessage = document.getElementById('status-message') as HTMLDivElement;
+<style>
+  .contact {
+    padding-block: clamp(5rem, 10vw, 9rem);
+    border-top: 1px solid var(--rule);
+  }
+  .contact__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .contact__intro h2 {
+    margin: 0 0 1.5rem;
+  }
+  .contact__lede {
+    max-width: 40ch;
+    margin: 0 0 2rem;
+  }
+  .direct {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-family: var(--f-display);
+    font-stretch: 85%;
+    font-weight: 600;
+    font-size: var(--t-2);
+  }
+  .direct a {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  .direct a:hover {
+    text-decoration-thickness: 2px;
+  }
 
-  const BOT_TOKEN = '7690656158:AAHYCKGKhO_BXNbBBvsJxl2c-NRXIoLB3Fc';
-  const CHAT_ID = '5542174411';
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    
-    // Disable button and show loading state
-    submitBtn.disabled = true;
-    const originalBtnText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<span>Sending...</span>';
-
-    const formData = new FormData(form);
-    const name = formData.get('name');
-    const contact = formData.get('contact');
-    const message = formData.get('message');
-
-    const text = `
-🚀 *New Portfolio Contact*
-
-👤 *Name:* ${name}
-📱 *Contact:* ${contact}
-
-📝 *Message:*
-${message}
-    `;
-
-    try {
-      const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          chat_id: CHAT_ID,
-          text: text,
-          parse_mode: 'Markdown',
-        }),
-      });
-
-      if (response.ok) {
-        // Success
-        form.reset();
-        statusMessage.textContent = 'Message sent successfully! I will get back to you soon.';
-        statusMessage.className = 'text-center p-4 rounded-lg text-sm font-medium bg-green-50 text-green-700 block mt-4';
-      } else {
-        throw new Error('Failed to send message');
-      }
-    } catch (error) {
-      // Error
-      statusMessage.textContent = 'Failed to send message. Please try again later.';
-      statusMessage.className = 'text-center p-4 rounded-lg text-sm font-medium bg-red-50 text-red-700 block mt-4';
-    } finally {
-      // Reset button
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = originalBtnText;
-      
-      // Hide status message after 5 seconds
-      setTimeout(() => {
-        statusMessage.className = 'hidden';
-      }, 5000);
+  .console {
+    background: var(--film);
+    color: var(--phosphor);
+    border-radius: 8px;
+    font-family: var(--f-code);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    min-height: 32rem;
+    max-height: 40rem;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--phosphor) 14%, transparent);
+  }
+  .console__bar {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.8rem 1.1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--phosphor) 14%, transparent);
+    color: var(--phosphor-dim);
+    font-size: 0.78rem;
+  }
+  .console__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .console__log {
+    list-style: none;
+    margin: 0;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    overflow-y: auto;
+    flex: 1;
+    overscroll-behavior: contain;
+  }
+  :global(.msg) {
+    max-width: 88%;
+    white-space: pre-line;
+  }
+  :global(.msg--agent) {
+    align-self: flex-start;
+  }
+  :global(.msg--agent)::before {
+    content: "› ";
+    color: var(--amber);
+  }
+  :global(.msg--you) {
+    align-self: flex-end;
+    color: var(--film);
+    background: var(--phosphor);
+    padding: 0.45rem 0.75rem;
+    border-radius: 6px;
+  }
+  :global(.msg a) {
+    color: var(--amber);
+  }
+  :global(.msg .send) {
+    display: inline-block;
+    margin-top: 0.6rem;
+    background: var(--amber);
+    color: var(--ink);
+    padding: 0.45rem 0.8rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  :global(.msg--typing)::after {
+    content: "▍";
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
     }
-  });
+  }
+  .console__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0 1.1rem 0.9rem;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--phosphor);
+    background: transparent;
+    border: 1px solid color-mix(in oklab, var(--phosphor) 35%, transparent);
+    border-radius: 999px;
+    padding: 0.35rem 0.75rem;
+    cursor: pointer;
+  }
+  .chip:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .console__form {
+    display: flex;
+    border-top: 1px solid color-mix(in oklab, var(--phosphor) 14%, transparent);
+  }
+  .console__form input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--phosphor);
+    font: inherit;
+    padding: 1rem 1.1rem;
+  }
+  .console__form input::placeholder {
+    color: var(--phosphor-dim);
+  }
+  .console__form input:focus {
+    outline: none;
+  }
+  .console__form:focus-within {
+    box-shadow: inset 0 0 0 1px var(--amber);
+    border-radius: 0 0 8px 8px;
+  }
+  .console__form button {
+    font: inherit;
+    background: transparent;
+    color: var(--amber);
+    border: 0;
+    padding: 0 1.2rem;
+    cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    .contact__grid {
+      grid-template-columns: 1fr;
+    }
+    .console {
+      min-height: 28rem;
+    }
+  }
+</style>
+
+<script>
+  import { initAgent } from "../scripts/agent";
+  initAgent();
 </script>

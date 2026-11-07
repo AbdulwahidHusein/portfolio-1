@@ -1,0 +1,66 @@
+---
+import { site, roles } from "../content";
+import "../styles/global.css";
+
+const title = `${site.name}: ${site.role}`;
+const current = roles.find((r) => r.dates.endsWith("now"));
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  alternateName: site.nameGeez,
+  url: site.url,
+  image: `${site.url}/profile.jpg`,
+  jobTitle: "Software Engineer",
+  description: site.description,
+  sameAs: [site.social.linkedin, site.social.github],
+  ...(current ? { worksFor: { "@type": "Organization", name: current.company } } : {}),
+  address: { "@type": "PostalAddress", addressLocality: "Addis Ababa", addressCountry: "ET" },
+  alumniOf: [
+    { "@type": "Organization", name: "A2SV | Africa to Silicon Valley" },
+    { "@type": "CollegeOrUniversity", name: "Adama Science and Technology University" },
+  ],
+  knowsAbout: ["AI agents", "Generative AI", "Backend systems", "System architecture", "Go", "Python", "TypeScript"],
+};
+---
+
+<!doctype html>
+<html lang="en" data-layer="surface">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="keywords" content={site.keywords.join(", ")} />
+    <meta name="author" content={site.name} />
+    <meta name="theme-color" content="#e3e5df" />
+    <link rel="canonical" href={site.url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={site.url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:image" content={`${site.url}/og-image.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={site.description} />
+    <meta name="twitter:image" content={`${site.url}/og-image.png`} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+    <script is:inline>
+      // Restore the chosen layer before first paint.
+      try {
+        var l = localStorage.getItem("layer");
+        if (l === "system") document.documentElement.dataset.layer = "system";
+      } catch (e) {}
+      document.documentElement.classList.add("js");
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
