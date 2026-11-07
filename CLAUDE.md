@@ -15,11 +15,11 @@ npm run preview
 
 - All copy and data live in `src/content.ts`. Never invent achievements, metrics, clients or
   responsibilities. Leave optional fields empty rather than filling them with guesses.
-- Design concept is "Surface / System": every visual should work in both layers
-  (`html[data-layer="surface" | "system"]`). Use the CSS tokens (`--bg`, `--fg`, `--muted`, `--rule`,
-  `--mark`) rather than raw colours.
-- Typography: Archivo Variable (display; use `font-stretch` 62–125% expressively), Source Serif 4
-  (body), IBM Plex Mono (only for things that are code or system output).
-- Motion: one orchestrated hero entrance; everything else responds to user action. Respect
-  `prefers-reduced-motion`. Animate transform/opacity/clip-path/font-stretch only.
+- Design follows minhpham.design's structure: the page is rendered twice (`Sections.astro` with
+  variant "main" and "alt"). The orange alt layer is masked to a circle that follows the cursor.
+  Every `main` string in content.ts needs an `alt` joke version. Only `main` may make factual claims.
+  JS keeps each pair of sections the same height, so keep both variants structurally identical.
+- Tokens: `--ink` #0d0d0d, `--sand` #b7ab98, `--orange` #eb5939. Jost (display, uppercase,
+  tight tracking), Nunito Sans (body).
+- Respect `prefers-reduced-motion`. The orange layer is hidden on touch devices.
 - No secrets in client code.

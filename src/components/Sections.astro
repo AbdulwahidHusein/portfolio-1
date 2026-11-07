@@ -1,0 +1,649 @@
+---
+/**
+ * Every section, rendered twice: once for the main layer and once for the
+ * orange layer (variant="alt"). Both renders share the same structure so the
+ * layers line up; JS keeps each pair of sections at the same height.
+ */
+import { Image } from "astro:assets";
+import { site, hero, about, services, experience, history, workIntro, projects, motto, connect } from "../content";
+import Agent from "./Contact.astro";
+
+interface Props {
+  variant: "main" | "alt";
+}
+const { variant } = Astro.props;
+const alt = variant === "alt";
+
+const accentize = (text: string, accent: string) => {
+  const i = text.indexOf(accent);
+  if (i < 0) return { a: text, b: "", c: "" };
+  return { a: text.slice(0, i), b: accent, c: text.slice(i + accent.length) };
+};
+const ab = accentize(about.main, about.mainAccent);
+const ex = accentize(experience.main, experience.mainAccent);
+const heroLines = alt ? hero.alt : hero.main;
+const m = alt ? motto.alt : motto.main;
+---
+
+<!-- HERO -->
+<section class="sec hero" id={alt ? undefined : "top"} data-sec="hero">
+  {
+    !alt && (
+      <div class="hero__bg" aria-hidden="true">
+        <Image src={site.image} alt="" widths={[640, 1000, 1400]} sizes="(max-width: 800px) 100vw, 70vw" loading="eager" class="hero__img" />
+      </div>
+    )
+  }
+  <div class="hero__inner">
+    <p class="label hero__label" data-reveal-label>{hero.label}</p>
+    <h1 class="display hero__title" data-grow data-chars aria-label={alt ? undefined : heroLines.join(" ")}>
+      {
+        heroLines.map((l, i) => (
+          <span class:list={["hero__line", (i === 1 || i === 2) && "accent"]} aria-hidden={alt ? undefined : "true"}>
+            {l}
+          </span>
+        ))
+      }
+    </h1>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="sec container block" id={alt ? undefined : "about"} data-sec="about">
+  <p class="label">About me</p>
+  {
+    alt ? (
+      <p class="statement" data-grow data-lines>{about.alt}</p>
+    ) : (
+      <p class="statement" data-grow data-lines>
+        {ab.a}
+        <span class="accent">{ab.b}</span>
+        {ab.c}
+      </p>
+    )
+  }
+</section>
+
+<!-- WHAT I DO -->
+<section class="sec container block" data-sec="services">
+  <p class="label">What I do</p>
+  <ul class="rows">
+    {
+      services.map((s) => (
+        <li class="row" tabindex={alt ? undefined : 0}>
+          <span class="display row__word" data-fill>{s.word}</span>
+          <span class="row__desc">{alt ? s.alt : s.main}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="sec container block" id={alt ? undefined : "work"} data-sec="experience">
+  <p class="label">Experience</p>
+  {
+    alt ? (
+      <p class="statement" data-grow data-lines>{experience.alt}</p>
+    ) : (
+      <p class="statement" data-grow data-lines>
+        {ex.a}
+        <span class="accent">{ex.b}</span>
+        {ex.c}
+      </p>
+    )
+  }
+
+  <p class="label history__label">History</p>
+  <ol class="history">
+    {
+      history.map((h) => (
+        <li class="hrow" tabindex={alt ? undefined : 0}>
+          <span class="hrow__year">{h.year}</span>
+          <span class="hrow__body">
+            <span class="hrow__title">{alt ? h.altTitle : h.title}</span>
+            <span class="hrow__co">{h.company}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<!-- SELECTED WORK -->
+<section class="sec container block" data-sec="work">
+  <p class="label">Selected work</p>
+  <p class="statement statement--sm" data-grow data-lines>{alt ? workIntro.alt : workIntro.main}</p>
+  <ul class="rows rows--work">
+    {
+      projects.map((p, i) => (
+        <li class="row row--work" data-project={i}>
+          {!alt && p.link ? (
+            <a href={p.link} target="_blank" rel="noopener" class="row__link">
+              <span class="display row__word" data-fill>
+                {p.name}
+              </span>
+              <span class="row__desc">
+                {p.main}
+                {p.stack.length > 0 && <span class="row__stack">{p.stack.join(" / ")}</span>}
+              </span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <div class="row__link" tabindex={alt ? undefined : 0}>
+              <span class="display row__word" data-fill>
+                {p.name}
+              </span>
+              <span class="row__desc">
+                {alt ? p.alt : p.main}
+                {!alt && p.stack.length > 0 && <span class="row__stack">{p.stack.join(" / ")}</span>}
+              </span>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  {
+    !alt && (
+      <div class="peek" aria-hidden="true" data-peek>
+        {projects.map((p, i) =>
+          p.image ? (
+            <Image src={p.image} alt="" widths={[480, 800]} sizes="34vw" loading="lazy" class="peek__img" data-peek-img={i} />
+          ) : (
+            <div class="peek__type" data-peek-img={i}>
+              <span>{p.name}</span>
+            </div>
+          ),
+        )}
+      </div>
+    )
+  }
+</section>
+
+<!-- MOTTO -->
+<section class="sec motto" data-sec="motto">
+  {
+    !alt && (
+      <div class="motto__bg" aria-hidden="true">
+        <Image src={site.image} alt="" widths={[640, 1000]} sizes="60vw" loading="lazy" class="motto__img" />
+      </div>
+    )
+  }
+  <div class="motto__inner">
+    <p class="label">My motto</p>
+    <p class="display motto__title" data-grow data-chars>
+      {m.lines.map((l) => <span class="hero__line">{l}</span>)}
+    </p>
+    <p class="motto__by">{m.by}</p>
+  </div>
+</section>
+
+<!-- CONNECT -->
+<section class="sec container block connect" id={alt ? undefined : "contact"} data-sec="connect">
+  <p class="label">Connect</p>
+  <ul class="links">
+    {
+      connect.map((c) => (
+        <li>
+          {alt ? (
+            <span class="link">
+              <span class="link__mark" />
+              <span>{c.alt}</span>
+            </span>
+          ) : (
+            <a
+              class="link"
+              href={c.href}
+              {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
+            >
+              <span class="link__mark" />
+              <span>{c.label}</span>
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="direct">
+    <div>
+      <p class="direct__k">Email</p>
+      {alt ? <p class="direct__v">100% chance I reply</p> : <a class="direct__v" href={`mailto:${site.social.email}`}>{site.social.email}</a>}
+    </div>
+    <div>
+      <p class="direct__k">Phone</p>
+      {alt ? <p class="direct__v">Text first, I’m probably in a meeting</p> : <a class="direct__v" href={`tel:${site.social.phone.replace(/\s/g, "")}`}>{site.social.phone}</a>}
+    </div>
+  </div>
+
+  <div class="agent-wrap" id={alt ? undefined : "agent"}>
+    <p class="label">Ask my agent</p>
+    {alt ? <div class="agent-ghost" data-grow><p class="statement statement--sm">It answers from this page only. It does not know my salary expectations.</p></div> : <Agent />}
+  </div>
+
+  <footer class="foot">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <span>{alt ? "Made with too much coffee" : site.location}</span>
+  </footer>
+</section>
+
+<style>
+  .sec {
+    position: relative;
+  }
+  .block {
+    padding-top: clamp(6rem, 14vw, 12rem);
+  }
+
+  /* hero */
+  .hero {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .hero__bg,
+  .motto__bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .hero__img,
+  .motto__img {
+    height: 100%;
+    width: min(78vw, 1100px);
+    object-fit: cover;
+    object-position: 50% 18%;
+    filter: grayscale(1) contrast(1.15) brightness(0.62);
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 55% 45%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 70% at 55% 45%, #000 30%, transparent 75%);
+  }
+  .hero__inner {
+    position: relative;
+    text-align: center;
+    padding: 6rem var(--pad) 4rem;
+  }
+  .hero__label {
+    margin: 0 0 1.4rem;
+  }
+  .hero__title {
+    margin: 0;
+    font-size: var(--t-hero);
+  }
+  .hero__line {
+    display: block;
+  }
+
+  /* statements */
+  .block > .label {
+    margin: 0 0 1.6rem;
+  }
+  .statement {
+    margin: 0;
+  }
+  .statement--sm {
+    font-size: clamp(1.6rem, 3.2vw, 3.2rem);
+    max-width: 22ch;
+    margin-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  /* rows (what I do, selected work) */
+  .rows {
+    list-style: none;
+    margin: clamp(2rem, 5vw, 4rem) calc(var(--pad) * -1) 0;
+    padding: 0;
+  }
+  .row {
+    position: relative;
+    border-top: 1px solid var(--line);
+    isolation: isolate;
+  }
+  .row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .row,
+  .row__link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.35rem var(--pad) 0.15rem;
+  }
+  .row--work {
+    display: block;
+    padding: 0;
+  }
+  .row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--orange);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.45s var(--ease);
+    z-index: -1;
+  }
+  .row__word {
+    white-space: nowrap;
+    font-size: var(--t-row);
+    line-height: 0.92;
+    padding-top: 0.06em;
+  }
+  .row__desc {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+    line-height: 1.35;
+    max-width: 28ch;
+    flex: none;
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0.35s,
+      transform 0.45s var(--ease);
+    color: var(--ink);
+  }
+  .row__stack {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+  @media (hover: hover) {
+    :global(.layer--main) .row:hover::before,
+    :global(.layer--main) .row:focus-within::before,
+    :global(.layer--main) .row:focus::before {
+      transform: scaleY(1);
+    }
+    :global(.layer--main) .row:hover .row__word,
+    :global(.layer--main) .row:focus-within .row__word,
+    :global(.layer--main) .row:focus .row__word {
+      color: var(--ink);
+      -webkit-text-fill-color: var(--ink) !important;
+      background: none !important;
+    }
+    :global(.layer--main) .row:hover .row__desc,
+    :global(.layer--main) .row:focus-within .row__desc,
+    :global(.layer--main) .row:focus .row__desc {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .row:focus {
+    outline: none;
+  }
+  /* orange layer: descriptions always visible */
+  :global(.layer--alt) .row__desc {
+    opacity: 1;
+    transform: none;
+  }
+  :global(.layer--alt) .row,
+  :global(.layer--alt) .hrow {
+    border-color: rgba(13, 13, 13, 0.25);
+  }
+  /* touch: show descriptions under the word */
+  @media (hover: none) {
+    .row,
+    .row__link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.4rem;
+      padding-block: 1rem;
+    }
+    .row--work {
+      padding: 0;
+    }
+    .row__desc {
+      opacity: 1;
+      transform: none;
+      color: var(--sand);
+    }
+  }
+
+  /* history */
+  .history__label {
+    margin: clamp(5rem, 10vw, 9rem) 0 1.5rem !important;
+  }
+  .history {
+    list-style: none;
+    margin: 0 calc(var(--pad) * -1);
+    padding: 0;
+  }
+  .hrow {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: clamp(5rem, 13vw, 12rem) 1fr;
+    align-items: baseline;
+    padding: clamp(1.6rem, 3vw, 2.6rem) var(--pad);
+    border-top: 1px solid var(--line);
+  }
+  .hrow:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .hrow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--orange);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.45s var(--ease);
+    z-index: -1;
+  }
+  @media (hover: hover) {
+    :global(.layer--main) .hrow:hover::before,
+    :global(.layer--main) .hrow:focus::before {
+      transform: scaleY(1);
+    }
+    :global(.layer--main) .hrow:hover,
+    :global(.layer--main) .hrow:focus {
+      color: var(--ink);
+    }
+  }
+  .hrow:focus {
+    outline: none;
+  }
+  .hrow__year,
+  .hrow__title {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.4vw, 2.3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-transform: capitalize;
+  }
+  .hrow__body {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .hrow__co {
+    font-size: 0.95rem;
+    opacity: 0.7;
+  }
+
+  /* project peek (follows cursor in the work list) */
+  .peek {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: clamp(240px, 24vw, 400px);
+    aspect-ratio: 16 / 10;
+    pointer-events: none;
+    z-index: 15;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+    transition:
+      opacity 0.3s,
+      scale 0.4s var(--ease);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .peek.is-on {
+    opacity: 1;
+  }
+  .peek__img,
+  .peek__type {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .peek__type {
+    display: grid;
+    place-items: center;
+    background: #1a1917;
+    font-family: "Noto Serif Ethiopic", var(--f-display);
+    font-weight: 600;
+    font-size: 2rem;
+    color: var(--orange);
+    letter-spacing: -0.03em;
+  }
+  .peek [data-peek-img].is-on {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .peek {
+      display: none;
+    }
+  }
+
+  /* motto */
+  .motto {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    margin-top: clamp(6rem, 12vw, 10rem);
+  }
+  .motto__bg {
+    justify-content: center;
+  }
+  .motto__img {
+    filter: grayscale(1) contrast(1.2) brightness(0.4);
+  }
+  .motto__inner {
+    position: relative;
+    text-align: center;
+    padding: 4rem var(--pad);
+  }
+  .motto__inner .label {
+    margin: 0 0 1.5rem;
+  }
+  .motto__title {
+    margin: 0;
+    font-size: var(--t-hero);
+  }
+  .motto__by {
+    margin: 2rem 0 0;
+    font-family: var(--f-display);
+    font-weight: 500;
+    opacity: 0.7;
+  }
+
+  /* connect */
+  .connect {
+    padding-bottom: 3rem;
+  }
+  .links {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: clamp(3rem, 18vw, 18rem);
+    row-gap: 0.15rem;
+  }
+  .link {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.6rem, 2.8vw, 2.7rem);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+  }
+  .link__mark {
+    width: 0.4em;
+    height: 0.4em;
+    margin-top: 0.22em;
+    background: var(--orange);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    transform: rotate(-90deg);
+    transition: transform 0.4s var(--ease);
+    flex: none;
+  }
+  :global(.layer--alt) .link__mark {
+    background: var(--ink);
+  }
+  a.link:hover .link__mark,
+  a.link:focus-visible .link__mark {
+    transform: rotate(0deg);
+  }
+  a.link:hover {
+    color: var(--orange);
+  }
+  .direct {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: clamp(3rem, 18vw, 18rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .direct__k {
+    margin: 0 0 0.3rem;
+    font-family: var(--f-display);
+    font-weight: 600;
+  }
+  .direct__v {
+    display: block;
+    margin: 0;
+    opacity: 0.6;
+  }
+  a.direct__v:hover {
+    opacity: 1;
+    color: var(--orange);
+  }
+  .agent-wrap {
+    margin-top: clamp(5rem, 10vw, 8rem);
+    max-width: 52rem;
+  }
+  .agent-wrap > .label {
+    margin: 0 0 1.5rem;
+  }
+  .agent-ghost {
+    min-height: 30rem;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: clamp(5rem, 10vw, 8rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 720px) {
+    .links,
+    .direct {
+      grid-template-columns: 1fr;
+      row-gap: 0.4rem;
+    }
+    .direct {
+      row-gap: 1.5rem;
+    }
+    .hero__img {
+      width: 100%;
+    }
+  }
+</style>

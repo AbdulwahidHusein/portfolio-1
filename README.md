@@ -1,25 +1,18 @@
 # abdulwahidhussen.com
 
-Personal site of Abdulwahid Hussen. Astro 5, TypeScript, GSAP, Lenis. No framework runtime, no WebGL.
+Personal site of Abdulwahid Hussen. Astro 5, TypeScript, GSAP (+ScrollTrigger), Lenis. No framework runtime.
 
-## The idea: Surface / System
+## The idea
 
-Every part of the site has two layers. **Surface** is the product a person sees: light, editorial, warm.
-**System** is the machinery underneath: dark "X-ray film", architecture, code. Visitors can
-
-- move a lens over the hero and project images to see through to the system layer, or
-- flip the whole site with the switch in the header (or press **S**).
-
-The choice is remembered per browser (localStorage).
+Modelled on the structure of minhpham.design: a dark, typographic page with a second, orange copy of
+the whole site layered on top. A circle mask follows the cursor and reveals the orange layer, which says
+the honest, self-deprecating version of every line. It's a small dot normally and grows over text.
 
 ## Editing content
 
-Everything the site says lives in [`src/content.ts`](src/content.ts). Optional project fields
-(`contribution`, `challenges`, `outcomes`) render only when filled in. Search for `TODO(abdulwahid)`
-to find what's waiting on real details.
+Everything the site says lives in [`src/content.ts`](src/content.ts): each line has a `main` version
+and an `alt` (orange-layer) version. Search for `TODO(abdulwahid)` for what's waiting on real details.
 
-Project architecture maps (the System view of a project) are defined by `arch.nodes` / `arch.edges`
-on a 3×3 grid.
 
 ## Commands
 
@@ -34,32 +27,17 @@ npm run preview
 
 ```
 src/
-  content.ts              all copy and data
-  layouts/Base.astro      <head>, SEO, JSON-LD, layer restore
+  content.ts              all copy (main + alt) and data
+  layouts/Base.astro      <head>, SEO, JSON-LD
   components/
-    Header.astro          nav + Surface/System switch
-    Hero.astro            headline with lens (surface text / system code)
-    Capabilities.astro    "What I build": width-axis type + line diagrams
-    Diagram.astro         the five capability diagrams (SVG)
-    Work.astro            project spreads with lens → architecture
-    ArchMap.astro         small architecture map renderer
-    Experience.astro      overlap ruler + roles
-    About.astro
-    Contact.astro         the contact agent UI
-    Footer.astro
+    Chrome.astro          loader, logo, nav, social rail
+    Sections.astro        every section; rendered twice (main / alt)
+    Contact.astro         the contact agent console
   scripts/
-    main.ts               layer switch, lenses, hero entrance, caps, Lenis
+    main.ts               loader, cursor mask, layer sync, GSAP animations, Lenis
     agent.ts              contact agent (local knowledge + optional endpoint)
-  styles/global.css       tokens, type scale, lens + layer system
+  styles/global.css       tokens + the mask layer
 ```
-
-## Motion rules
-
-- One orchestrated moment: the hero entrance, which ends with the lens sweeping the headline once to
-  teach the interaction.
-- Everything else responds to the visitor (lens, capability activation, layer switch).
-- Only transform, opacity, clip-path and font-stretch are animated.
-- `prefers-reduced-motion`: no entrance, no lens tweening, no smooth scroll, no travelling dots.
 
 ## Contact agent
 

@@ -1,195 +1,278 @@
 /**
- * Page behaviour: layer switch, lenses, capability activation,
- * one orchestrated hero entrance, smooth scroll.
- * Everything degrades to a readable static page without JS.
+ * Loader, the cursor mask, layer syncing, text animations, row fills,
+ * project peek, nav state and smooth scroll.
  */
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+
+gsap.registerPlugin(ScrollTrigger);
+(window as any).__loaderOK = true;
 
 const root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-/* ------------------------------------------------------------ layer switch */
-function setLayer(layer: "surface" | "system") {
-  root.dataset.layer = layer;
-  try {
-    localStorage.setItem("layer", layer);
-  } catch {}
-  document.querySelectorAll<HTMLButtonElement>("[data-layer-toggle]").forEach((b) => {
-    b.setAttribute("aria-pressed", String(layer === "system"));
+const main = document.querySelector<HTMLElement>(".layer--main")!;
+const alt = document.querySelector<HTMLElement>("[data-alt]")!;
+
+/* -------------------------------------------- keep both layers aligned */
+function syncLayers() {
+  const a = main.querySelectorAll<HTMLElement>("[data-sec]");
+  const b = alt.querySelectorAll<HTMLElement>("[data-sec]");
+  b.forEach((el) => (el.style.height = ""));
+  a.forEach((el, i) => {
+    if (b[i]) b[i].style.height = `${el.offsetHeight}px`;
   });
-  const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", layer === "system" ? "#0d2427" : "#e3e5df");
 }
-const toggle = () => setLayer(root.dataset.layer === "system" ? "surface" : "system");
+syncLayers();
+new ResizeObserver(() => syncLayers()).observe(main);
 
-document.querySelectorAll("[data-layer-toggle]").forEach((b) => b.addEventListener("click", toggle));
-setLayer((root.dataset.layer as "surface" | "system") || "surface");
-addEventListener("keydown", (e) => {
-  if (e.key.toLowerCase() !== "s" || e.metaKey || e.ctrlKey || e.altKey) return;
-  const t = e.target as HTMLElement;
-  if (t.closest("input, textarea, [contenteditable]")) return;
-  toggle();
-});
+/* ------------------------------------------------------- smooth scroll */
+let lenis: Lenis | null = null;
+if (!reduce && fine) {
+  lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(2, -10 * t) });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis!.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+  a.addEventListener("click", (e) => {
+    const id = a.getAttribute("href")!;
+    const target = id === "#top" ? document.body : document.querySelector<HTMLElement>(id);
+    if (!target) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(id === "#top" ? 0 : target, { offset: 0 });
+    else target.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }),
+);
 
-/* ------------------------------------------------------- header backdrop */
-const onScroll = () => root.classList.toggle("is-scrolled", scrollY > 40);
-addEventListener("scroll", onScroll, { passive: true });
-onScroll();
+/* ---------------------------------------------------------- cursor mask */
+function initMask() {
+  if (!fine) return;
+  root.classList.add("has-mask");
+  const pos = { x: -200, y: -200 };
+  const cur = { x: -200, y: -200, s: 0 };
+  let target = 20;
 
-/* ------------------------------------------------------------------ lenses */
-type LensState = { el: HTMLElement; r: { v: number }; max: number };
+  let lastClient = { x: -200, y: -200 };
+  addEventListener(
+    "pointermove",
+    (e) => {
+      lastClient = { x: e.clientX, y: e.clientY };
+      const t = e.target as HTMLElement;
+      const overUi = !!t.closest("a, button, input, .row, .hrow, .console, .nav, .rail");
+      const overText = !!t.closest("[data-grow]");
+      target = overText && !overUi ? Math.min(420, innerWidth * 0.3) : 22;
+    },
+    { passive: true },
+  );
+  document.addEventListener("pointerleave", () => (target = 0));
 
-function initLens(el: HTMLElement): LensState {
-  const max = Number(el.dataset.lensRadius || 130);
-  const st: LensState = { el, r: { v: 0 }, max };
-  const apply = () => el.style.setProperty("--lr", `${st.r.v}px`);
-
-  const move = (e: PointerEvent) => {
-    const b = el.getBoundingClientRect();
-    el.style.setProperty("--lx", `${e.clientX - b.left}px`);
-    el.style.setProperty("--ly", `${e.clientY - b.top}px`);
-  };
-  const open = (e: PointerEvent) => {
-    if (root.dataset.layer === "system") return;
-    move(e);
-    el.classList.add("is-active");
-    gsap.killTweensOf(st.r);
-    gsap.to(st.r, { v: e.pointerType === "touch" ? max * 0.75 : max, duration: reduce ? 0 : 0.6, ease: "expo.out", onUpdate: apply });
-  };
-  const close = () => {
-    el.classList.remove("is-active");
-    gsap.killTweensOf(st.r);
-    gsap.to(st.r, { v: 0, duration: reduce ? 0 : 0.45, ease: "expo.out", onUpdate: apply });
-  };
-
-  el.addEventListener("pointerenter", open);
-  el.addEventListener("pointermove", move);
-  el.addEventListener("pointerleave", close);
-  el.addEventListener("pointerdown", open);
-  el.addEventListener("pointerup", (e) => e.pointerType === "touch" && close());
-  el.addEventListener("pointercancel", close);
-  return st;
+  gsap.ticker.add(() => {
+    const r = alt.getBoundingClientRect();
+    pos.x = lastClient.x - r.left;
+    pos.y = lastClient.y - r.top;
+    const k = reduce ? 1 : 0.22;
+    cur.x += (pos.x - cur.x) * k;
+    cur.y += (pos.y - cur.y) * k;
+    cur.s += (target - cur.s) * (reduce ? 1 : 0.14);
+    alt.style.setProperty("--x", `${cur.x.toFixed(1)}px`);
+    alt.style.setProperty("--y", `${cur.y.toFixed(1)}px`);
+    alt.style.setProperty("--size", `${cur.s.toFixed(1)}px`);
+  });
 }
 
-const lenses = [...document.querySelectorAll<HTMLElement>("[data-lens]")].map(initLens);
+/* ------------------------------------------------------- text animation */
+function splitChars(el: HTMLElement) {
+  el.querySelectorAll<HTMLElement>(".hero__line").forEach((line) => {
+    const text = line.textContent || "";
+    line.textContent = "";
+    for (const ch of text) {
+      const s = document.createElement("span");
+      s.className = "ch";
+      s.textContent = ch === " " ? " " : ch;
+      s.style.display = "inline-block";
+      line.appendChild(s);
+    }
+    line.style.overflow = "hidden";
+    line.style.paddingTop = "0.06em";
+  });
+}
 
-/* --------------------------------------------------- hero: one entrance */
-function heroEntrance() {
-  const lines = document.querySelectorAll<HTMLElement>("[data-hero-line]");
-  const demo = lenses.find((l) => l.el.hasAttribute("data-lens-demo"));
-  if (reduce || !lines.length) return;
+function heroIntro() {
+  const titles = document.querySelectorAll<HTMLElement>(".hero__title");
+  if (reduce) return;
+  titles.forEach(splitChars);
+  const chars = document.querySelectorAll(".hero__title .ch");
+  gsap.set(chars, { yPercent: 110, rotateX: -70, transformPerspective: 600 });
+  gsap.set(".hero__label", { opacity: 0, y: 10 });
+  gsap.set(".hero__img", { scale: 1.12, opacity: 0 });
+  return () => {
+    const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
+    tl.to(".hero__img", { scale: 1, opacity: 1, duration: 2.2, ease: "power2.out" }, 0);
+    tl.to(chars, { yPercent: 0, rotateX: 0, duration: 1.3, stagger: { each: 0.025, from: "start" } }, 0.15);
+    tl.to(".hero__label", { opacity: 0.55, y: 0, duration: 1 }, 0.4);
+  };
+}
 
-  const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-  tl.from(lines, { yPercent: 105, duration: 1.1, stagger: 0.08 });
-  tl.from(".hero__intro, .hero__hint", { opacity: 0, y: 16, duration: 0.9, stagger: 0.08 }, "-=0.7");
+function scrollReveals() {
+  if (reduce) return;
+  // motto: chars rise as it enters
+  document.querySelectorAll<HTMLElement>(".motto__title").forEach(splitChars);
+  ScrollTrigger.batch(".motto__title", {
+    start: "top 75%",
+    once: true,
+    onEnter: (els) =>
+      els.forEach((el) =>
+        gsap.from(el.querySelectorAll(".ch"), {
+          yPercent: 110,
+          rotateX: -70,
+          transformPerspective: 600,
+          duration: 1.2,
+          ease: "expo.out",
+          stagger: 0.025,
+        }),
+      ),
+  });
 
-  // Show the trick once: the lens sweeps the headline, then hands over.
-  if (demo && root.dataset.layer !== "system") {
-    const el = demo.el;
-    const b = () => el.getBoundingClientRect();
-    const pos = { x: 0, y: 0 };
-    tl.call(() => {
-      pos.x = b().width * 0.12;
-      pos.y = b().height * 0.38;
-      el.style.setProperty("--lx", `${pos.x}px`);
-      el.style.setProperty("--ly", `${pos.y}px`);
-      el.classList.add("is-active");
-    }, [], "-=0.2");
-    tl.to(demo.r, { v: demo.max, duration: 0.6, onUpdate: () => el.style.setProperty("--lr", `${demo.r.v}px`) });
-    tl.to(pos, {
-      x: () => b().width * 0.58,
-      y: () => b().height * 0.6,
-      duration: 1.8,
-      ease: "power2.inOut",
+  // statements: slide up and fade in, both layers together
+  document.querySelectorAll<HTMLElement>(".statement").forEach((el) => {
+    gsap.from(el, {
+      y: 60,
+      opacity: 0,
+      duration: 1.1,
+      ease: "expo.out",
+      scrollTrigger: { trigger: el, start: "top 85%", once: true },
+    });
+  });
+
+  // big row words fill from dim to sand as they scroll through
+  document.querySelectorAll<HTMLElement>(".layer--main [data-fill]").forEach((el) => {
+    el.style.backgroundImage = "linear-gradient(90deg, var(--sand) 50%, var(--sand-dim) 50%)";
+    el.style.backgroundSize = "200% 100%";
+    el.style.backgroundPosition = "100% 0";
+    el.style.webkitBackgroundClip = "text";
+    el.style.backgroundClip = "text";
+    el.style.webkitTextFillColor = "transparent";
+    gsap.to(el, {
+      backgroundPosition: "0% 0",
+      ease: "none",
+      scrollTrigger: { trigger: el, start: "top 90%", end: "top 45%", scrub: true },
+    });
+  });
+}
+
+/* ----------------------------------------------------- project peek */
+function initPeek() {
+  const peek = document.querySelector<HTMLElement>("[data-peek]");
+  if (!peek || !fine) return;
+  const imgs = [...peek.querySelectorAll<HTMLElement>("[data-peek-img]")];
+  const xTo = gsap.quickTo(peek, "x", { duration: 0.6, ease: "power3" });
+  const yTo = gsap.quickTo(peek, "y", { duration: 0.6, ease: "power3" });
+  document.querySelectorAll<HTMLElement>(".layer--main .row--work").forEach((row) => {
+    const i = row.dataset.project;
+    row.addEventListener("pointerenter", () => {
+      peek.classList.add("is-on");
+      imgs.forEach((im) => im.classList.toggle("is-on", im.dataset.peekImg === i));
+    });
+    row.addEventListener("pointerleave", () => peek.classList.remove("is-on"));
+  });
+  addEventListener(
+    "pointermove",
+    (e) => {
+      xTo(innerWidth * 0.5 + (e.clientX - innerWidth / 2) * 0.1);
+      yTo(e.clientY);
+    },
+    { passive: true },
+  );
+}
+
+/* -------------------------------------------------------- nav state */
+function initNav() {
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
+  ["about", "work", "contact"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 50%",
+      end: id === "contact" ? "bottom bottom" : undefined,
+      endTrigger: id === "about" ? "#work" : id === "work" ? "#contact" : undefined,
+      onToggle: (s) => s.isActive && links.forEach((l) => l.classList.toggle("is-active", l.dataset.nav === id)),
+    });
+  });
+}
+
+/* ------------------------------------------------------------ loader */
+function runLoader(onEnter: () => void) {
+  const loader = document.querySelector<HTMLElement>("[data-loader]");
+  if (!loader || reduce) {
+    root.classList.remove("is-loading");
+    onEnter();
+    return;
+  }
+  const ring = loader.querySelector<SVGCircleElement>("[data-loader-ring]")!;
+  const pct = loader.querySelector<HTMLElement>("[data-loader-pct]")!;
+  const start = loader.querySelector<HTMLButtonElement>("[data-loader-start]")!;
+  const p = { v: 0 };
+  const imgs = [...document.querySelectorAll<HTMLImageElement>(".layer--main img[loading='eager']")];
+  const ready = Promise.all([
+    document.fonts.ready,
+    ...imgs.map((im) => (im.complete ? Promise.resolve() : new Promise((r) => (im.onload = im.onerror = r)))),
+  ]);
+  const tw = gsap.to(p, {
+    v: 90,
+    duration: 1.4,
+    ease: "power2.out",
+    onUpdate: () => {
+      pct.textContent = `${Math.round(p.v)}%`;
+      ring.style.strokeDashoffset = `${100 - p.v}`;
+    },
+  });
+  ready.then(() => {
+    tw.kill();
+    gsap.to(p, {
+      v: 100,
+      duration: 0.5,
       onUpdate: () => {
-        el.style.setProperty("--lx", `${pos.x}px`);
-        el.style.setProperty("--ly", `${pos.y}px`);
+        pct.textContent = `${Math.round(p.v)}%`;
+        ring.style.strokeDashoffset = `${100 - p.v}`;
+      },
+      onComplete: () => {
+        loader.classList.add("is-ready");
+        start.tabIndex = 0;
+        start.focus({ preventScroll: true });
       },
     });
-    tl.to(demo.r, {
-      v: 0,
-      duration: 0.5,
-      onUpdate: () => el.style.setProperty("--lr", `${demo.r.v}px`),
-      onComplete: () => el.classList.remove("is-active"),
-    });
-    // Any real pointer interaction cancels the demo.
-    el.addEventListener("pointerenter", () => tl.progress() < 1 && tl.progress(1), { once: true });
-  }
-}
-heroEntrance();
-
-/* ------------------------------------------ capabilities: one at a time */
-function initCaps() {
-  const wrap = document.querySelector<HTMLElement>("[data-caps]");
-  if (!wrap) return;
-  const items = [...wrap.querySelectorAll<HTMLElement>("[data-cap]")];
-  const panels = [...wrap.querySelectorAll<HTMLElement>("[data-panel]")];
-  let current = "";
-  const activate = (id: string) => {
-    if (id === current) return;
-    current = id;
-    items.forEach((i) => i.classList.toggle("is-on", i.dataset.cap === id));
-    panels.forEach((p) => {
-      p.classList.remove("is-on");
-      if (p.dataset.panel === id) {
-        // restart the draw
-        void p.offsetWidth;
-        p.classList.add("is-on");
-      }
-    });
-  };
-  activate(items[0].dataset.cap!);
-
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => e.isIntersecting && activate((e.target as HTMLElement).dataset.cap!));
-    },
-    { rootMargin: "-45% 0px -45% 0px" },
-  );
-  items.forEach((i) => {
-    io.observe(i);
-    const word = i.querySelector<HTMLElement>(".cap__word")!;
-    if (fine) i.addEventListener("pointerenter", () => activate(i.dataset.cap!));
-    word.addEventListener("focus", () => activate(i.dataset.cap!));
   });
-}
-initCaps();
-
-/* ------------------------------------------- experience ruler grows in */
-function initRuler() {
-  const bars = document.querySelectorAll<HTMLElement>(".ruler__bar");
-  if (!bars.length || reduce) return;
-  gsap.set(bars, { scaleX: 0 });
-  const io = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      gsap.to(bars, { scaleX: 1, duration: 1.2, ease: "expo.out", stagger: 0.12 });
-      io.disconnect();
-    },
-    { threshold: 0.4 },
-  );
-  io.observe(document.querySelector(".ruler")!);
-}
-initRuler();
-
-/* ----------------------------------------------------------- smooth scroll */
-if (!reduce && fine) {
-  const lenis = new Lenis({ duration: 1.05, easing: (t) => 1 - Math.pow(2, -10 * t) });
-  const raf = (t: number) => {
-    lenis.raf(t);
-    requestAnimationFrame(raf);
+  const enter = () => {
+    gsap.to(loader, {
+      yPercent: -100,
+      duration: 1,
+      ease: "expo.inOut",
+      onComplete: () => {
+        root.classList.remove("is-loading");
+        loader.remove();
+        ScrollTrigger.refresh();
+      },
+    });
+    gsap.delayedCall(0.45, onEnter);
   };
-  requestAnimationFrame(raf);
-  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-    a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href")!;
-      const target = id === "#top" ? 0 : document.querySelector<HTMLElement>(id);
-      if (target === null) return;
-      e.preventDefault();
-      lenis.scrollTo(target as HTMLElement | number, { offset: -16 });
-      if (typeof target !== "number") target.setAttribute("tabindex", "-1"), target.focus({ preventScroll: true });
-    }),
-  );
+  start.addEventListener("click", enter, { once: true });
 }
+
+/* -------------------------------------------------------------- boot */
+const playHero = heroIntro();
+scrollReveals();
+initMask();
+initPeek();
+initNav();
+runLoader(() => {
+  playHero?.();
+  syncLayers();
+});
+addEventListener("load", () => {
+  syncLayers();
+  ScrollTrigger.refresh();
+});

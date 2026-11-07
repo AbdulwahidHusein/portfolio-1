@@ -8,7 +8,6 @@ const ld = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
-  alternateName: site.nameGeez,
   url: site.url,
   image: `${site.url}/profile.jpg`,
   jobTitle: "Software Engineer",
@@ -25,7 +24,7 @@ const ld = {
 ---
 
 <!doctype html>
-<html lang="en" data-layer="surface">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -33,7 +32,7 @@ const ld = {
     <meta name="description" content={site.description} />
     <meta name="keywords" content={site.keywords.join(", ")} />
     <meta name="author" content={site.name} />
-    <meta name="theme-color" content="#e3e5df" />
+    <meta name="theme-color" content="#0d0d0d" />
     <link rel="canonical" href={site.url} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -51,12 +50,11 @@ const ld = {
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
 
     <script is:inline>
-      // Restore the chosen layer before first paint.
-      try {
-        var l = localStorage.getItem("layer");
-        if (l === "system") document.documentElement.dataset.layer = "system";
-      } catch (e) {}
-      document.documentElement.classList.add("js");
+      document.documentElement.classList.add("js", "is-loading");
+      // Failsafe: never trap the page behind the loader if scripts fail.
+      setTimeout(function () {
+        if (!window.__loaderOK) document.documentElement.classList.remove("is-loading");
+      }, 6000);
     </script>
   </head>
   <body>
