@@ -1,0 +1,346 @@
+---
+/**
+ * Scrunchy AI: a phone conversation (questions taken from ai.scrunchyliving.com)
+ * plus a label-scan card with the product's four rating levels. Illustrative,
+ * no real product or brand data. Fixed design size, scaled to fit.
+ */
+const ratings = [
+  { label: "Good", n: 9, c: "#8fb28a" },
+  { label: "Mindful", n: 4, c: "#cdb66b" },
+  { label: "Caution", n: 2, c: "#e09a4f" },
+  { label: "Avoid", n: 1, c: "#eb5939" },
+];
+const total = ratings.reduce((a, r) => a + r.n, 0);
+---
+
+<div class="fit" data-fit="680x580" role="img" aria-label="Scrunchy AI on a phone: a user asks for a safer laundry-detergent swap and gets vetted alternatives with buy links, beside a label scan rated Good, Mindful, Caution and Avoid. Illustrative only.">
+  <div class="sc">
+    <div class="phone" data-phone>
+      <div class="phone__status"><span>9:41</span><span class="phone__notch"></span><span>●●●</span></div>
+      <div class="phone__head">
+        <span class="phone__avatar">S</span>
+        <span><b>Scrunchy AI</b><i>Non-toxic living assistant</i></span>
+      </div>
+      <div class="phone__chat">
+        <p class="b b--bot" data-bubble>Hi! I’m Scrunchy. Ask me anything about non-toxic living.</p>
+        <p class="b b--me" data-bubble>What’s a safer swap for my laundry detergent?</p>
+        <p class="b b--bot b--typing" data-typing><span></span><span></span><span></span></p>
+        <div class="b b--bot b--answer" data-bubble data-answer>
+          <span>Here are cleaner alternatives, each with one line on why it’s better:</span>
+          {
+            [1, 2, 3].map((n) => (
+              <span class="opt" data-opt>
+                <span class="opt__dot" />
+                <span class="opt__txt">
+                  <b>Vetted option {n}</b>
+                  <i>Why it’s better, in one sentence</i>
+                </span>
+                <span class="opt__buy">Buy</span>
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <div class="phone__input"><span>Ask, or scan a label…</span><b>+</b></div>
+    </div>
+
+    <div class="scan" data-scancard>
+      <div class="scan__top">
+        <span class="scan__label">Label scan</span>
+        <span class="scan__item">Laundry detergent</span>
+      </div>
+      <div class="scan__score">
+        <span class="scan__grade" data-grade>Mindful</span>
+        <span class="scan__sub">Overall rating</span>
+      </div>
+      <div class="scan__bars">
+        {
+          ratings.map((r) => (
+            <div class="bar" style={`--c:${r.c};--w:${(r.n / total) * 100}%`}>
+              <span class="bar__label">{r.label}</span>
+              <span class="bar__track">
+                <span class="bar__fill" data-fill-bar />
+              </span>
+              <span class="bar__n">{r.n}</span>
+            </div>
+          ))
+        }
+      </div>
+      <p class="scan__note">Ingredient-by-ingredient breakdown, in plain English</p>
+      <span class="scan__beam" data-beam></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fit {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .sc {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 680px;
+    height: 580px;
+    translate: -50% -50%;
+    scale: var(--fit, 1);
+    font-family: var(--f-body);
+  }
+
+  .phone {
+    position: absolute;
+    left: 40px;
+    top: 0;
+    width: 300px;
+    height: 580px;
+    border-radius: 42px;
+    background: #f4f1ea;
+    color: #23201b;
+    padding: 14px 14px 16px;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    box-shadow:
+      0 0 0 9px #1d1c1a,
+      0 0 0 10px rgba(183, 171, 152, 0.25),
+      0 60px 100px -40px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+  .phone__status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px 8px;
+  }
+  .phone__notch {
+    width: 86px;
+    height: 22px;
+    border-radius: 12px;
+    background: #1d1c1a;
+  }
+  .phone__head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 6px 12px;
+    border-bottom: 1px solid rgba(35, 32, 27, 0.1);
+    font-size: 13px;
+  }
+  .phone__head b,
+  .phone__head i {
+    display: block;
+  }
+  .phone__head i {
+    font-style: normal;
+    font-size: 10.5px;
+    opacity: 0.55;
+  }
+  .phone__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #6f8f6a;
+    color: #fff;
+    font-weight: 700;
+  }
+  .phone__chat {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 14px 2px;
+    overflow: hidden;
+  }
+  .b {
+    margin: 0;
+    max-width: 86%;
+    padding: 9px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .b--bot {
+    align-self: flex-start;
+    background: #fff;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+  .b--me {
+    align-self: flex-end;
+    background: #2d2a25;
+    color: #f4f1ea;
+    border-bottom-right-radius: 4px;
+  }
+  .b--typing {
+    display: flex;
+    gap: 4px;
+    padding: 12px 14px;
+  }
+  .b--typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9b958a;
+    animation: dot 1s infinite;
+  }
+  .b--typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .b--typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes dot {
+    50% {
+      opacity: 0.3;
+      transform: translateY(-2px);
+    }
+  }
+  .b--answer {
+    display: grid;
+    gap: 7px;
+    max-width: 92%;
+  }
+  .opt {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: #f4f1ea;
+  }
+  .opt__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8fb28a;
+  }
+  .opt__txt b,
+  .opt__txt i {
+    display: block;
+  }
+  .opt__txt b {
+    font-size: 11.5px;
+  }
+  .opt__txt i {
+    font-style: normal;
+    font-size: 10px;
+    opacity: 0.55;
+  }
+  .opt__buy {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #2d2a25;
+    color: #f4f1ea;
+  }
+  .phone__input {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 11.5px;
+    color: #8a8478;
+  }
+  .phone__input b {
+    color: #23201b;
+  }
+
+  .scan {
+    position: absolute;
+    right: 10px;
+    top: 150px;
+    width: 300px;
+    padding: 18px 18px 16px;
+    border-radius: 16px;
+    background: #1b1a18;
+    color: var(--sand);
+    box-shadow:
+      0 0 0 1px rgba(183, 171, 152, 0.14),
+      0 40px 80px -30px rgba(0, 0, 0, 0.95);
+    overflow: hidden;
+  }
+  .scan__top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .scan__label {
+    font-family: var(--f-display);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+  .scan__item {
+    opacity: 0.75;
+  }
+  .scan__score {
+    margin: 16px 0 14px;
+    display: grid;
+    gap: 2px;
+  }
+  .scan__grade {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #cdb66b;
+  }
+  .scan__sub {
+    font-size: 11px;
+    opacity: 0.55;
+  }
+  .scan__bars {
+    display: grid;
+    gap: 9px;
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: 58px 1fr 18px;
+    gap: 10px;
+    align-items: center;
+    font-size: 11.5px;
+  }
+  .bar__track {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(183, 171, 152, 0.12);
+    overflow: hidden;
+  }
+  .bar__fill {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    background: var(--c);
+    border-radius: 3px;
+    transform-origin: left;
+  }
+  .bar__n {
+    text-align: right;
+    opacity: 0.7;
+  }
+  .scan__note {
+    margin: 14px 0 0;
+    font-size: 11px;
+    opacity: 0.5;
+  }
+  .scan__beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--orange);
+    box-shadow: 0 0 18px 4px rgba(235, 89, 57, 0.4);
+    opacity: 0;
+  }
+</style>

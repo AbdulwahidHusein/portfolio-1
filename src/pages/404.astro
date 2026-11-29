@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import Chrome from "../components/Chrome.astro";
+import "../styles/blog.css";
+---
+
+<Base title="Page not found: Abdulwahid Hussen" path="/404/" loader={false} noindex>
+  <div class="atmos" aria-hidden="true"></div>
+  <Chrome page="page" blogActive={false} />
+  <main id="main" class="nf container">
+    <p class="label">404</p>
+    <h1 class="display nf__title">This page<br /><span class="accent">isn’t here</span></h1>
+    <p class="nf__text">The link may be old or mistyped. These are a good place to start:</p>
+    <nav class="nf__links" aria-label="Suggested pages">
+      <a href="/">Home</a>
+      <a href="/#work">Selected work</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 8rem 4rem;
+  }
+  .nf__title {
+    margin: 1rem 0 0;
+    font-size: clamp(3rem, 11vw, 9rem);
+    line-height: 0.9;
+  }
+  .nf__text {
+    margin: 2rem 0 0;
+    max-width: 32rem;
+    font-size: 1.1rem;
+    opacity: 0.75;
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.6rem;
+  }
+  .nf__links a {
+    padding: 0.7rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .nf__links a:hover,
+  .nf__links a:focus-visible {
+    background: var(--sand);
+    color: var(--ink);
+    border-color: var(--sand);
+  }
+</style>

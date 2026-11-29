@@ -1,6 +1,26 @@
 @import "tailwindcss";
 @import "@fontsource-variable/jost/index.css";
 @import "@fontsource-variable/nunito-sans/index.css";
+@import "@fontsource/noto-serif-ethiopic/700.css";
+
+/* Metric-matched fallbacks: text keeps its size and line boxes while the web
+   fonts load, so nothing jumps when they swap in (layout shift / CLS). */
+@font-face {
+  font-family: "Jost Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 93.6%;
+  ascent-override: 114.3%;
+  descent-override: 40.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Nunito Fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 96.8%;
+  ascent-override: 104.4%;
+  descent-override: 36.5%;
+  line-gap-override: 0%;
+}
 
 :root {
   --ink: #0d0d0d;
@@ -9,8 +29,8 @@
   --orange: #eb5939;
   --line: rgba(183, 171, 152, 0.16);
 
-  --f-display: "Jost Variable", "Futura", "Avant Garde", sans-serif;
-  --f-body: "Nunito Sans Variable", system-ui, sans-serif;
+  --f-display: "Jost Variable", "Jost Fallback", sans-serif;
+  --f-body: "Nunito Sans Variable", "Nunito Fallback", system-ui, sans-serif;
 
   --pad: clamp(1.25rem, 5.2vw, 5.25rem); /* content gutter, clears the side rail */
   --ease: cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -74,7 +94,7 @@ a {
   letter-spacing: 0.5em;
   text-transform: uppercase;
   color: var(--sand);
-  opacity: 0.55;
+  opacity: 0.72;
 }
 .statement {
   font-family: var(--f-display);
@@ -87,7 +107,10 @@ a {
 .accent {
   color: var(--orange);
 }
+/* Not Tailwind's .container: full width, gutters only */
 .container {
+  width: 100%;
+  max-width: none;
   padding-inline: var(--pad);
 }
 
@@ -140,7 +163,8 @@ a {
   mask-size: var(--size) var(--size);
   -webkit-mask-position: calc(var(--x) - var(--size) / 2) calc(var(--y) - var(--size) / 2);
   mask-position: calc(var(--x) - var(--size) / 2) calc(var(--y) - var(--size) / 2);
-  overflow: hidden;
+  /* clip, not hidden: hidden would make this a scroll container and break position: sticky */
+  overflow: clip;
 }
 .layer--alt .label {
   color: var(--ink);

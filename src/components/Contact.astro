@@ -1,5 +1,5 @@
 ---
-import { site, projects, roles, services, about } from "../content";
+import { site, projects, roles, services, about, testimonials } from "../content";
 
 // Everything the in-page agent is allowed to know. Nothing else.
 const knowledge = {
@@ -14,6 +14,7 @@ const knowledge = {
   projects: projects.map((p) => ({ name: p.name, problem: p.main, contribution: null, stack: p.stack, link: p.link ?? null })),
   roles,
   about: [about.main],
+  testimonials: testimonials.map((t) => ({ pull: t.pull, quote: t.quote, name: t.name, role: t.role, company: t.company })),
 };
 
 const starters = ["What does he build?", "Tell me about Work Lens", "What’s his backend experience?", "I’d like an introduction"];

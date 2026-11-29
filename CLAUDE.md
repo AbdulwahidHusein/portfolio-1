@@ -22,4 +22,7 @@ npm run preview
 - Tokens: `--ink` #0d0d0d, `--sand` #b7ab98, `--orange` #eb5939. Jost (display, uppercase,
   tight tracking), Nunito Sans (body).
 - Respect `prefers-reduced-motion`. The orange layer is hidden on touch devices.
+- Blog: markdown posts in `src/blog/` (schema in `src/content.config.ts`), pages in
+  `src/pages/blog/`, helpers in `src/lib/blog.ts`, behaviour in `src/scripts/blog.ts`.
+  Blog pages use `<Chrome page="page" />` and `<Base loader={false}>`.
 - No secrets in client code.

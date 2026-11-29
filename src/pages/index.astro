@@ -4,13 +4,13 @@ import Chrome from "../components/Chrome.astro";
 import Sections from "../components/Sections.astro";
 ---
 
-<Base>
-  <Chrome />
+<Base profile>
+  <Chrome page="home" />
   <div class="layers" data-layers>
     <main id="main" class="layer layer--main">
       <Sections variant="main" />
     </main>
-    <div class="layer layer--alt" aria-hidden="true" inert data-alt>
+    <div class="layer layer--alt" aria-hidden="true" inert data-alt data-nosnippet>
       <Sections variant="alt" />
     </div>
   </div>

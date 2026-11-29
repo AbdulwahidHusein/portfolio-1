@@ -12,6 +12,13 @@ import type { ImageMetadata } from "astro";
 import profileImage from "./assets/profile.jpg";
 import workLensImage from "./assets/projects/work-lens.png";
 import intelDrawImage from "./assets/projects/intel-draw.png";
+import samuelPhoto from "./assets/testimonials/samuel.png";
+import jakobPhoto from "./assets/testimonials/jakob.jpg";
+import lakshmiPhoto from "./assets/testimonials/lakshmi.jpg";
+import harborLanding from "./assets/projects/harbor/landing.png";
+import harborDashboard from "./assets/projects/harbor/dashboard.png";
+import harborContact from "./assets/projects/harbor/contact.png";
+import harborDeal from "./assets/projects/harbor/deal.png";
 
 type Pair = { main: string; alt: string };
 
@@ -38,6 +45,8 @@ export const site = {
     phone: "+251 991 290 496",
     github: "https://github.com/AbdulwahidHusein",
     linkedin: "https://linkedin.com/in/abdulwahidhussen",
+    // public profile URL (the ?viewMode=1 from the owner's view is dropped)
+    upwork: "https://www.upwork.com/freelancers/~010da90a7d8d4920df",
   },
   /** Optional hosted agent endpoint. Unset = agent answers from this file only. */
   agentEndpoint: import.meta.env.PUBLIC_AGENT_ENDPOINT as string | undefined,
@@ -146,48 +155,153 @@ export const workIntro: Pair = {
   alt: "Some have real users. Some have one very loyal user: me.",
 };
 
+export type Shot = { src: ImageMetadata; alt: string };
+
 export type Project = {
+  slug: string;
   name: string;
+  /** One line, factual. */
   main: string;
+  /** Orange-layer joke. */
   alt: string;
+  /** A few factual highlights (from the product itself). Optional. */
+  highlights?: string[];
   stack: string[];
   link?: string;
-  image?: ImageMetadata;
-  imageAlt?: string;
-  // TODO(abdulwahid): contribution / challenges / outcomes for case-study pages
+  /** Screenshots, first is the hero shot. */
+  shots?: Shot[];
+  /** How the chapter animates when there are no screenshots. */
+  visual?: "fidel" | "chat";
+  // TODO(abdulwahid): your role / challenges / outcomes per project
 };
 
 export const projects: Project[] = [
   {
+    slug: "harbor-crm",
+    name: "Harbor CRM",
+    main: "A self-hostable CRM that reads your calls, emails and deals, tells you who needs you today, and shows the record behind every word its AI writes.",
+    alt: "A CRM that remembers every promise you made, so you can stop pretending you did.",
+    highlights: [
+      "Every AI sentence cites the calls, emails and tasks it came from; unsourced claims are dropped",
+      "Daily briefing ranked by urgency and deal value, plus relationship and deal intelligence",
+      "A full CRM: pipeline, campaigns, invoicing, contracts, projects, documents, email",
+      "One Docker Compose file to self-host; bring your own OpenAI key or run without AI",
+    ],
+    stack: ["PostgreSQL", "Docker", "OpenAI", "MCP server"],
+    link: "https://harbor-crm.abdulwahidhussen.com",
+    shots: [
+      { src: harborLanding, alt: "Harbor CRM landing page: a nautical chart where each customer is a buoy, with today's course" },
+      { src: harborDashboard, alt: "Harbor CRM dashboard with today's priorities, customers needing attention and overdue commitments" },
+      { src: harborContact, alt: "Harbor CRM contact page with an AI relationship summary, each claim linked to its sources" },
+      { src: harborDeal, alt: "Harbor CRM opportunity page with deal details and an AI deal-intelligence summary" },
+    ],
+  },
+  {
+    slug: "mezgeb",
+    name: "Mezgeb AI",
+    main: "Document intelligence for Ethiopian workflows: turning paper archives and scanned documents, in Amharic, English or both, into structured, searchable records.",
+    alt: "Teaching computers to read Amharic paperwork so humans don’t have to.",
+    highlights: [
+      "One workflow from raw pages to records: prepare, extract, validate, deliver",
+      "Reads mixed Amharic and English forms, tables, stamps and multi-page records",
+      "Field rules and consistency checks flag uncertain data for human review",
+      "Normalises Ethiopian-calendar dates and exports structured data",
+    ],
+    stack: [],
+    link: "https://www.mezgebai.et/",
+    visual: "fidel",
+  },
+  {
+    slug: "work-lens",
     name: "Work Lens",
     main: "An AI workspace that connects GitHub, Google and Slack so teams can search and act without switching tools.",
     alt: "Stop switching tabs. Let the agent switch them for you.",
     stack: ["Next.js", "Python", "MongoDB", "AI agents"],
     link: "https://worklense.com/",
-    image: workLensImage,
-    imageAlt: "Work Lens landing page",
+    shots: [{ src: workLensImage, alt: "Work Lens landing page with a chat panel connected to work tools" }],
   },
   {
-    name: "Mezgeb AI",
-    main: "Document digitisation and document intelligence for Ethiopian institutions.",
-    alt: "Teaching computers to read Amharic paperwork so humans don’t have to.",
-    stack: [],
-  },
-  {
+    slug: "intel-draw",
     name: "Intel Draw",
     main: "Turns written prompts into on-brand visuals for marketing teams.",
     alt: "Type words, get visuals. Sorry, designers.",
     stack: ["Generative AI", "React", "Node.js"],
     link: "https://inteldraw.com/",
-    image: intelDrawImage,
-    imageAlt: "Intel Draw product page",
+    shots: [{ src: intelDrawImage, alt: "Intel Draw product page" }],
   },
   {
+    slug: "scrunchy",
     name: "Scrunchy AI",
-    main: "Product research and intelligence.",
-    alt: "Product research, minus the 47 open tabs.",
+    main: "A non-toxic living assistant: ask real-life questions, scan ingredient labels and get vetted, cleaner swaps for your home, food and body in minutes instead of hours of research.",
+    alt: "Product research, minus the 47 open tabs and the mild panic.",
+    highlights: [
+      "Straight-to-the-point answers with a simple action plan",
+      "Scans food, cosmetics, cleaning products and supplements",
+      "Ingredient-by-ingredient ratings: Good, Mindful, Caution, Avoid",
+      "3–5 vetted cleaner alternatives with direct buy links",
+    ],
     stack: [],
+    link: "https://ai.scrunchyliving.com",
+    visual: "chat",
   },
+];
+
+export type Testimonial = {
+  /** Short excerpt shown big. Must be verbatim from `quote`. */
+  pull: string;
+  /** Full quote, verbatim as the person gave it (includes the pull). */
+  quote: string;
+  name: string;
+  role: string;
+  company: string;
+  photo?: ImageMetadata;
+  /** Shown when there's no photo yet. */
+  initials: string;
+};
+
+export const testimonialsLabel = "What they said";
+
+export const testimonials: Testimonial[] = [
+  {
+    pull: "Abdul totally overdelivered!",
+    quote:
+      "Abdul totally overdelivered! I cannot speak highly enough about the quality of his work, he was always available despite the time difference (recommend connecting with him via Whatsapp), flexibility as the project evolved, and the level of ownership he took to make our vision become a reality. I hope and expect to work with him in the future on the next phase of our project. I cannot recommend him enough.",
+    name: "Samuel",
+    role: "CEO",
+    company: "ScrunchyLiving",
+    photo: samuelPhoto,
+    initials: "S",
+  },
+  {
+    pull: "Highly skilled developer.",
+    quote:
+      "Highly skilled developer. Very smart, a critical thinker and problem-solver who anticipates what’s coming before it happens. He has an excellent product mindset. He worked day and night, took ownership, and consistently delivered beyond expectations. It’s rare to find talent that combines engineering skills, product mindset, and discipline. I would recommend him to anyone.",
+    name: "Jakob Wredstrøm",
+    role: "Founder & CEO",
+    company: "Amplitude Ventures",
+    photo: jakobPhoto,
+    initials: "JW",
+  },
+  {
+    pull: "Fast, reliable, and sharp.",
+    quote:
+      "I am incredibly satisfied with the work Abdul delivered. It is rare to find a freelancer who combines such deep technical knowledge with this level of efficiency. He understood our requirements immediately, asked the right questions, and executed the vision perfectly with very little guidance needed. His turnaround time is exceptional, and the quality of his work is consistently top-tier. If you are looking for an expert developer who is fast, reliable, and sharp, Abdul is the person to hire. I will definitely be working with him again.",
+    name: "Lakshmi Bangularu",
+    role: "CTO",
+    company: "Welfie",
+    photo: lakshmiPhoto,
+    initials: "LB",
+  },
+];
+
+/**
+ * Orange-layer versions. These are Abdulwahid's own jokes about himself and are
+ * never attributed to the people above.
+ */
+export const testimonialsAlt = [
+  { pull: "I asked nicely. Twice.", by: "Me, about Samuel’s quote" },
+  { pull: "Day and night. My sleep disagrees.", by: "Me, about Jakob’s quote" },
+  { pull: "Also humble. They forgot that part.", by: "Me, about Lakshmi’s quote" },
 ];
 
 export const motto = {
@@ -195,12 +309,66 @@ export const motto = {
   alt: { lines: ["Make it", "work, ship", "it Friday"], by: "Me, at 2 a.m." },
 };
 
+/* ---------- contact ---------- */
+const hello = "Hi Abdulwahid, I found you through your portfolio and I’d like to talk about a project.";
+const waNumber = site.social.phone.replace(/[^\d]/g, ""); // 251991290496
+
+export const contactHeading = {
+  main: ["Have a project", "in mind?"],
+  alt: ["Have a bug", "in mind?"],
+};
+
+export type Channel = {
+  id: "whatsapp" | "telegram" | "email" | "calendly";
+  name: string;
+  /** Short action label shown on the tile. */
+  action: string;
+  /** Orange-layer version of the action label. */
+  alt: string;
+  href: string;
+  handle: string;
+};
+
+export const bookingUrl = "https://calendly.com/abdulwahidhussen750";
+
+export const channels: Channel[] = [
+  {
+    id: "calendly",
+    name: "Book a call",
+    action: "Schedule on Calendly",
+    alt: "Coffee optional",
+    href: bookingUrl,
+    handle: "calendly.com/abdulwahidhussen750",
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp",
+    action: "Message me",
+    alt: "Samuel approved",
+    href: `https://wa.me/${waNumber}?text=${encodeURIComponent(hello)}`,
+    handle: site.social.phone,
+  },
+  {
+    id: "telegram",
+    name: "Telegram",
+    action: "Message me",
+    alt: "Also fast",
+    href: `https://t.me/+${waNumber}`,
+    handle: site.social.phone,
+  },
+  {
+    id: "email",
+    name: "Email",
+    action: "Write to me",
+    alt: "For the paper trail",
+    href: `mailto:${site.social.email}?subject=${encodeURIComponent("Project inquiry")}&body=${encodeURIComponent(hello + "\n\n")}`,
+    handle: site.social.email,
+  },
+];
+
 export const connect = [
   { label: "GitHub", href: site.social.github, alt: "Where the code lives" },
   { label: "LinkedIn", href: site.social.linkedin, alt: "Serious me" },
-  { label: "Email", href: `mailto:${site.social.email}`, alt: "Fastest way to reach me" },
-  { label: "Work Lens", href: "https://worklense.com/", alt: "My favourite child" },
-  { label: "Intel Draw", href: "https://inteldraw.com/", alt: "My other favourite child" },
   { label: "Ask my agent", href: "#agent", alt: "It knows everything on this page" },
 ];
 

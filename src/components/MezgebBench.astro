@@ -1,0 +1,356 @@
+---
+/**
+ * Mezgeb AI "workbench": a bilingual registration record is scanned, its
+ * fields are extracted into a record, validated, and exported as JSON.
+ * Sample data is fictional and labelled as such, mirroring mezgebai.et.
+ * Laid out at a fixed design size and scaled to fit (see main.ts fitStages).
+ */
+const fields = [
+  { id: "01", key: "document_ref", am: "ቁጥር / Ref No.", src: "CR-AA/10492/16", out: "CR-AA/10492/16", status: "Verified" },
+  { id: "02", key: "issue_date_et", am: "ቀን / Date", src: "14 / 06 / 2016 ዓ.ም", out: "14/06/2016 ዓ.ም → 2024-02-22", status: "Normalized" },
+  { id: "03", key: "entity_name_am", am: "የድርጅቱ ስም / Enterprise", src: "አዋሽ ኢንዱስትሪያል እና ሎጂስቲክስ ኃ/የተ/የግ/ማ", out: "አዋሽ ኢንዱስትሪያል እና ሎጂስቲክስ", status: "Verified" },
+  { id: "04", key: "tin_identifier", am: "የግብር ከፋይ መለያ / TIN", src: "0048291054", out: "0048291054", status: "Rule passed" },
+  { id: "05", key: "line_items_total", am: "ድምር / Total", src: "15,650.00 ብር", out: "15,650.00 ETB", status: "Math verified" },
+  { id: "06", key: "registered_capital", am: "ካፒታል / Capital", src: "14,500,000.00 ብር", out: "14,500,000.00 ETB", status: "Needs review" },
+];
+const json = [
+  "{",
+  '  "document_ref": "CR-AA/10492/16",',
+  '  "issue_date": "2024-02-22",',
+  '  "tin": "0048291054",',
+  '  "line_items_total_etb": 15650.00,',
+  '  "review_flags": ["stamp_occlusion"]',
+  "}",
+];
+const steps = ["Source", "Extract", "Validate", "Review"];
+---
+
+<div class="fit" data-fit="760x560" role="img" aria-label="Mezgeb AI workbench: a bilingual Amharic and English registration record is scanned, six fields are extracted and validated, one is flagged for human review, and the result is exported as JSON. Illustrative sample with fictional data.">
+  <div class="bench" data-bench>
+    <div class="bench__bar">
+      <span></span><span></span><span></span>
+      <em>mezgeb.ai / workbench</em>
+      <b>Illustrative sample · fictional data</b>
+    </div>
+    <ol class="bench__steps">
+      {steps.map((s, i) => <li data-step={i}>{s}</li>)}
+    </ol>
+
+    <div class="bench__body">
+      <!-- source document -->
+      <div class="doc" data-doc>
+        <div class="doc__head">
+          <span class="doc__am">የንግድ ምዝገባ እና የፈቃድ ማረጋገጫ</span>
+          <span class="doc__en">Commercial registration record</span>
+        </div>
+        {
+          fields.map((f) => (
+            <div class="doc__f" data-docfield={f.id}>
+              <span class="doc__k">{f.am}</span>
+              <span class="doc__v">{f.src}</span>
+              <i class="doc__box">
+                <span>FIELD_{f.id}</span>
+              </i>
+            </div>
+          ))
+        }
+        <span class="doc__stamp">ማኅተም<br />STAMP</span>
+        <span class="doc__scan" data-docscan></span>
+      </div>
+
+      <!-- extracted record -->
+      <div class="rec">
+        <div class="rec__head"><span>Extracted record</span><span>schema v2.4</span></div>
+        {
+          fields.map((f) => (
+            <div class:list={["rec__row", f.status === "Needs review" && "is-flag"]} data-recrow={f.id}>
+              <span class="rec__key">{f.key}</span>
+              <span class="rec__val">{f.out}</span>
+              <span class="rec__chip" data-chip>
+                {f.status}
+              </span>
+            </div>
+          ))
+        }
+        <pre class="rec__json" data-json>{json.map((l) => <span data-jsonline>{l}</span>)}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fit {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .bench {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 760px;
+    height: 560px;
+    translate: -50% -50%;
+    scale: var(--fit, 1);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #141312;
+    box-shadow:
+      0 50px 100px -40px rgba(0, 0, 0, 0.95),
+      0 0 0 1px rgba(183, 171, 152, 0.14);
+    font-family: var(--f-body);
+    color: var(--sand);
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+  }
+  .bench__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    background: #1c1b19;
+    border-bottom: 1px solid rgba(183, 171, 152, 0.1);
+    font-size: 11px;
+  }
+  .bench__bar span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(183, 171, 152, 0.22);
+  }
+  .bench__bar em {
+    font-style: normal;
+    margin-left: 10px;
+    opacity: 0.6;
+  }
+  .bench__bar b {
+    margin-left: auto;
+    font-weight: 500;
+    opacity: 0.4;
+  }
+  .bench__steps {
+    list-style: none;
+    margin: 0;
+    padding: 12px 16px;
+    display: flex;
+    gap: 6px;
+    font-family: var(--f-display);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(183, 171, 152, 0.08);
+  }
+  .bench__steps li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.3;
+    transition: opacity 0.4s, color 0.4s;
+  }
+  .bench__steps li:not(:last-child)::after {
+    content: "";
+    width: 26px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+    margin-left: 4px;
+  }
+  .bench__steps li.is-on {
+    opacity: 1;
+    color: var(--orange);
+  }
+  .bench__steps li.is-done {
+    opacity: 0.75;
+  }
+
+  .bench__body {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+    padding: 16px;
+    min-height: 0;
+  }
+
+  /* paper document */
+  .doc {
+    position: relative;
+    background: #ebe5d6;
+    color: #221d16;
+    border-radius: 4px;
+    padding: 16px 16px 14px;
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+    gap: 9px;
+    box-shadow: inset 0 0 40px rgba(120, 90, 50, 0.12);
+  }
+  .doc__head {
+    display: grid;
+    gap: 2px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(34, 29, 22, 0.25);
+    margin-bottom: 2px;
+  }
+  .doc__am {
+    font-family: "Noto Serif Ethiopic", serif;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .doc__en {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  .doc__f {
+    position: relative;
+    display: grid;
+    gap: 1px;
+    padding: 3px 5px;
+  }
+  .doc__k {
+    font-family: "Noto Serif Ethiopic", var(--f-body);
+    font-size: 9.5px;
+    opacity: 0.55;
+  }
+  .doc__v {
+    font-family: "Noto Serif Ethiopic", var(--f-body);
+    font-weight: 700;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .doc__box {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--orange);
+    border-radius: 3px;
+    background: rgba(235, 89, 57, 0.06);
+    opacity: 0;
+  }
+  .doc__box span {
+    position: absolute;
+    right: 4px;
+    top: -7px;
+    padding: 0 4px;
+    background: var(--orange);
+    color: #fff;
+    font-family: var(--f-display);
+    font-style: normal;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 13px;
+    border-radius: 2px;
+  }
+  .doc__stamp {
+    position: absolute;
+    right: 18px;
+    bottom: 54px;
+    width: 74px;
+    height: 74px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    border: 2px solid rgba(60, 80, 160, 0.55);
+    border-radius: 50%;
+    color: rgba(60, 80, 160, 0.6);
+    font-family: "Noto Serif Ethiopic", var(--f-display);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+    rotate: -14deg;
+  }
+  .doc__scan {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 46px;
+    translate: 0 -100%;
+    background: linear-gradient(to bottom, transparent, rgba(235, 89, 57, 0.16) 80%, var(--orange));
+    border-bottom: 1px solid var(--orange);
+    pointer-events: none;
+  }
+
+  /* extracted record */
+  .rec {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+  }
+  .rec__head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--f-display);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(183, 171, 152, 0.12);
+  }
+  .rec__row {
+    display: grid;
+    grid-template-columns: 118px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 5px;
+    background: #1b1a18;
+    font-size: 11.5px;
+  }
+  .rec__key {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 10.5px;
+    opacity: 0.6;
+  }
+  .rec__val {
+    font-family: "Noto Serif Ethiopic", var(--f-body);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #e6dccb;
+  }
+  .rec__chip {
+    font-family: var(--f-display);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(183, 171, 152, 0.35);
+    color: var(--sand);
+    white-space: nowrap;
+  }
+  .rec__row.is-flag {
+    box-shadow: inset 2px 0 0 var(--orange);
+  }
+  .rec__row.is-flag .rec__chip {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #160c08;
+  }
+  .rec__json {
+    margin: 6px 0 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #0f0e0d;
+    border: 1px solid rgba(183, 171, 152, 0.1);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 10.5px;
+    line-height: 1.55;
+    color: #cfc4b2;
+    display: grid;
+    white-space: pre;
+  }
+  .rec__json span:nth-child(6) {
+    color: var(--orange);
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+/**
+ * ⌘K / Ctrl+K search palette for the blog. The post index is embedded at
+ * build time (titles, descriptions, categories), so search is instant and
+ * works offline. Opens from the keyboard or any [data-palette-open] button.
+ */
+import { getPosts, readingTime, formatShort } from "../../lib/blog";
+const posts = await getPosts();
+const index = posts.map((p) => ({
+  url: `/blog/${p.id}/`,
+  title: p.data.title,
+  description: p.data.description,
+  tags: p.data.tags,
+  date: formatShort(p.data.pubDate),
+  minutes: readingTime(p.body),
+}));
+---
+
+<div class="pal" data-palette hidden>
+  <div class="pal__scrim" data-palette-close></div>
+  <div class="pal__box" role="dialog" aria-modal="true" aria-label="Search the blog">
+    <div class="pal__input">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"></path></svg>
+      <input type="text" placeholder="Search posts, topics…" aria-label="Search posts" autocomplete="off" spellcheck="false" data-palette-input role="combobox" aria-expanded="true" aria-controls="pal-results" aria-autocomplete="list" />
+      <kbd data-palette-close>Esc</kbd>
+    </div>
+    <ul class="pal__results" id="pal-results" role="listbox" data-palette-results></ul>
+    <div class="pal__foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+      <span><kbd>↵</kbd> to open</span>
+      <span class="pal__count" data-palette-count></span>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="palette-data" set:html={JSON.stringify(index)} />
+
+<style>
+  .pal {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    padding: 12vh 1rem 1rem;
+  }
+  .pal[hidden] {
+    display: none;
+  }
+  .pal__scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 8, 8, 0.6);
+    backdrop-filter: blur(10px) saturate(1.2);
+    animation: palfade 0.25s ease both;
+  }
+  .pal__box {
+    position: relative;
+    width: min(100%, 40rem);
+    border-radius: 20px;
+    background: rgba(24, 23, 21, 0.92);
+    border: 1px solid rgba(183, 171, 152, 0.18);
+    box-shadow:
+      0 40px 120px -30px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(235, 89, 57, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+    animation: palin 0.35s var(--ease) both;
+  }
+  .pal__input {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1.1rem 1.2rem;
+    border-bottom: 1px solid rgba(183, 171, 152, 0.12);
+  }
+  .pal__input svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: var(--orange);
+    flex: none;
+  }
+  .pal__input input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    color: #efe7da;
+    font-family: var(--f-display);
+    font-size: 1.2rem;
+    letter-spacing: -0.01em;
+  }
+  .pal__input input:focus {
+    outline: none;
+  }
+  .pal__input input::placeholder {
+    color: rgba(183, 171, 152, 0.45);
+  }
+  .pal kbd {
+    font-family: var(--f-display);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid rgba(183, 171, 152, 0.22);
+    border-radius: 6px;
+    color: rgba(183, 171, 152, 0.75);
+    cursor: default;
+  }
+  .pal__input kbd {
+    cursor: pointer;
+  }
+  .pal__results {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem;
+    max-height: min(52vh, 26rem);
+    overflow-y: auto;
+  }
+  .pal__results :global(a) {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.85rem 0.9rem;
+    border-radius: 12px;
+    transition: background 0.15s;
+  }
+  .pal__results :global(a[aria-selected="true"]) {
+    background: rgba(235, 89, 57, 0.12);
+    box-shadow: inset 2px 0 0 var(--orange);
+  }
+  .pal__results :global(.r__title) {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: -0.015em;
+    color: #efe7da;
+  }
+  .pal__results :global(.r__meta) {
+    font-size: 0.8rem;
+    color: rgba(183, 171, 152, 0.65);
+  }
+  .pal__results :global(mark) {
+    background: none;
+    color: var(--orange);
+  }
+  .pal__results :global(.r__empty) {
+    padding: 1.4rem 0.9rem;
+    color: rgba(183, 171, 152, 0.7);
+  }
+  .pal__foot {
+    display: flex;
+    gap: 1.2rem;
+    padding: 0.7rem 1.2rem;
+    border-top: 1px solid rgba(183, 171, 152, 0.1);
+    font-size: 0.78rem;
+    color: rgba(183, 171, 152, 0.6);
+  }
+  .pal__foot kbd {
+    margin-right: 0.2rem;
+  }
+  .pal__count {
+    margin-left: auto;
+  }
+  @keyframes palfade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes palin {
+    from {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.98);
+    }
+  }
+  @media (max-width: 640px) {
+    .pal {
+      padding-top: 5rem;
+    }
+    .pal__foot span:not(.pal__count) {
+      display: none;
+    }
+  }
+</style>

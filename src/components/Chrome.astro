@@ -1,23 +1,56 @@
 ---
 import { site } from "../content";
+import ChannelIcon from "./ChannelIcon.astro";
+
+interface Props {
+  /** "home" = the one-page portfolio; "page" = any other page (blog). */
+  page?: "home" | "page";
+  /** Highlights the Blog link; on by default for non-home pages. */
+  blogActive?: boolean;
+}
+const { page = "home", blogActive = page !== "home" } = Astro.props;
+const home = page === "home";
+// On other pages, section links point back to the home page.
+const to = (hash: string) => (home ? hash : `/${hash}`);
 ---
 
-<!-- Loader (only shown when JS runs) -->
-<div class="loader" data-loader aria-hidden="true">
-  <svg class="loader__ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" pathLength="100" data-loader-ring></circle></svg>
-  <span class="loader__pct" data-loader-pct>0%</span>
-  <span class="logo logo--lg"><span>A</span></span>
-  <button type="button" class="loader__start" data-loader-start tabindex="-1">Enter</button>
-</div>
+{
+  home && (
+    <div class="loader" data-loader aria-hidden="true">
+      <svg class="loader__ring" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" pathLength="100" data-loader-ring />
+      </svg>
+      <span class="loader__pct" data-loader-pct>0%</span>
+      <span class="logo logo--lg">
+        <span>A</span>
+      </span>
+    </div>
+  )
+}
 
-<a href="#top" class="logo logo--fixed" aria-label={`${site.name}, back to top`}><span>A</span></a>
+{!home && <div class="topfade" aria-hidden="true" />}
 
-<nav class="nav" aria-label="Sections">
-  <a href="#about" data-nav="about">About</a>
-  <a href="#work" data-nav="work">Work</a>
-  <a href="#contact" data-nav="contact">Contact</a>
+<a href={home ? "#top" : "/"} class="logo logo--fixed" aria-label={home ? `${site.name}, back to top` : `${site.name}, home`}><span>A</span></a>
+
+<nav class="nav" aria-label="Main">
+  <a href={to("#about")} data-nav="about">About</a>
+  <a href={to("#work")} data-nav="work">Work</a>
+  <a href="/blog/" data-nav="blog" class:list={[blogActive && "is-active"]} aria-current={blogActive ? "page" : undefined}>Blog</a>
+  {
+    home && (
+      <a href={site.social.upwork} target="_blank" rel="noopener" class="nav__upwork" aria-label="Hire me on Upwork (opens in a new tab)">
+        <span class="nav__upwork-logo"><ChannelIcon id="upwork" /></span>
+        <span class="nav__upwork-text" aria-hidden="true">Hire me on Upwork</span>
+      </a>
+    )
+  }
+  <a href={to("#contact")} data-nav="contact" class="nav__cta">
+    Contact me<svg class="nav__cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+  </a>
 </nav>
 
+{
+  home && (
 <ul class="rail" aria-label="Elsewhere">
   <li>
     <a href={site.social.github} target="_blank" rel="noopener" aria-label="GitHub">
@@ -30,15 +63,35 @@ import { site } from "../content";
     </a>
   </li>
   <li>
+    <a href={site.social.upwork} target="_blank" rel="noopener" aria-label="Upwork">
+      <ChannelIcon id="upwork" />
+    </a>
+  </li>
+  <li>
     <a href={`mailto:${site.social.email}`} aria-label="Email">
       <svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1.4 2 7.6 5.6L19.6 7H4.4ZM20 8.3l-7.4 5.5a1 1 0 0 1-1.2 0L4 8.3V17h16V8.3Z"></path></svg>
     </a>
   </li>
 </ul>
+  )
+}
 
-<p class="side" aria-hidden="true">Addis Ababa <b>UTC+3</b></p>
+{home && <p class="side" aria-hidden="true">Addis Ababa <b>UTC+3</b></p>}
 
 <style>
+  /* other pages: keep text from running under the header */
+  .topfade {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 6.5rem;
+    z-index: 35;
+    pointer-events: none;
+    background: linear-gradient(var(--ink) 55%, rgba(13, 13, 13, 0.85) 75%, transparent);
+  }
+  .rail[hidden],
+  .side[hidden] {
+    display: none;
+  }
   .loader {
     display: none;
   }
@@ -73,35 +126,6 @@ import { site } from "../content";
     font-family: var(--f-display);
     font-weight: 600;
     font-size: 0.8rem;
-  }
-  .loader__start {
-    translate: 0 96px;
-    font-family: var(--f-display);
-    font-weight: 600;
-    font-size: 0.8rem;
-    letter-spacing: 0.5em;
-    text-transform: uppercase;
-    color: var(--sand);
-    background: none;
-    border: 1px solid var(--sand);
-    border-radius: 999px;
-    padding: 0.9rem 3rem 0.9rem calc(3rem + 0.5em);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s, background 0.3s, color 0.3s;
-  }
-  .loader.is-ready .loader__start {
-    opacity: 1;
-    pointer-events: auto;
-  }
-  .loader.is-ready .loader__ring,
-  .loader.is-ready .loader__pct {
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .loader__start:hover {
-    background: var(--sand);
-    color: var(--ink);
   }
 
   .logo {
@@ -139,30 +163,92 @@ import { site } from "../content";
 
   .nav {
     position: fixed;
-    top: 1.9rem;
+    top: 1.55rem;
     right: 2rem;
     z-index: 40;
-    display: grid;
-    justify-items: end;
-    gap: 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 1.8rem;
     font-family: var(--f-display);
     font-weight: 600;
     font-size: 0.85rem;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.06em;
   }
   .nav a {
-    opacity: 0.55;
-    transition: opacity 0.3s, color 0.3s;
+    opacity: 0.75;
+    transition:
+      opacity 0.3s,
+      color 0.3s;
   }
   .nav a:hover,
   .nav a.is-active {
     opacity: 1;
   }
-  .nav a:hover {
+  .nav a:not(.nav__cta):not(.nav__upwork):hover {
     color: var(--orange);
   }
-
+  .nav .nav__cta {
+    opacity: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: var(--sand);
+    color: var(--ink);
+    transition:
+      background 0.35s,
+      color 0.35s,
+      transform 0.35s var(--ease);
+  }
+  .nav .nav__cta:hover {
+    background: var(--orange);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .nav .nav__upwork {
+    opacity: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid rgba(183, 171, 152, 0.35);
+    color: var(--sand);
+    transition:
+      border-color 0.3s,
+      background 0.3s;
+  }
+  .nav .nav__upwork:hover {
+    border-color: #14a800;
+    background: rgba(20, 168, 0, 0.1);
+    color: var(--sand);
+  }
+  .nav__upwork-logo {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: #14a800;
+    display: grid;
+    place-items: center;
+  }
+  .nav__upwork-logo :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: #fff;
+  }
+  .nav__cta-arrow {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    transition: transform 0.35s var(--ease);
+  }
+  .nav .nav__cta:hover .nav__cta-arrow {
+    transform: translate(2px, -2px);
+  }
   .rail {
     position: fixed;
     left: 1.6rem;
@@ -180,13 +266,13 @@ import { site } from "../content";
     width: 2.6rem;
     height: 2rem;
   }
-  .rail svg {
+  .rail :global(svg) {
     width: 1.2rem;
     height: 1.2rem;
     fill: var(--sand);
     transition: fill 0.3s;
   }
-  .rail a:hover svg {
+  .rail a:hover :global(svg) {
     fill: var(--orange);
   }
 
@@ -216,8 +302,24 @@ import { site } from "../content";
       display: none;
     }
     .nav {
-      top: 1.4rem;
+      top: 1.15rem;
       right: 1.25rem;
+    }
+    .nav a:not(.nav__cta):not(.nav__upwork):not([data-nav="blog"]) {
+      display: none;
+    }
+    .nav {
+      gap: 0.6rem;
+    }
+    .nav .nav__upwork {
+      padding: 0.3rem;
+    }
+    .nav__upwork-text {
+      display: none;
+    }
+    .nav .nav__cta {
+      padding: 0.65rem 1.05rem;
+      font-size: 0.78rem;
     }
     .logo--fixed {
       top: 1.25rem;

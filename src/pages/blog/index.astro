@@ -1,0 +1,780 @@
+---
+import Base from "../../layouts/Base.astro";
+import Chrome from "../../components/Chrome.astro";
+import PostCover from "../../components/blog/PostCover.astro";
+import { site } from "../../content";
+import { CATEGORIES } from "../../categories";
+import Palette from "../../components/blog/Palette.astro";
+import "../../styles/blog.css";
+import { getPosts, readingTime, formatShort, tagSlug } from "../../lib/blog";
+
+const posts = await getPosts();
+const [featured, ...rest] = posts;
+// An empty blog is thin content: keep it out of the index until the first post ships.
+const empty = posts.length === 0;
+
+// Split a line into per-letter spans for the entrance animation.
+let n = 0;
+const letters = (line: string) => [...line].map((c) => ({ c: c === " " ? "\u00a0" : c, i: n++ }));
+const titleLines = [letters("Notes from"), letters("the build")];
+
+const description = `Writing by ${site.name} on AI products, agents, document intelligence and the systems behind them.`;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: `${site.name}: Blog`,
+    url: `${site.url}/blog/`,
+    description,
+    author: { "@id": `${site.url}/#person` },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.data.title,
+      url: `${site.url}/blog/${p.id}/`,
+      datePublished: p.data.pubDate.toISOString(),
+    })),
+  },
+];
+const data = (p: (typeof posts)[number]) => ({
+  "data-post": "",
+  "data-tags": p.data.tags.map(tagSlug).join(" "),
+  "data-text": `${p.data.title} ${p.data.description} ${p.data.tags.join(" ")}`.toLowerCase(),
+});
+---
+
+<Base title={`AI Engineering Blog: ${site.name}`} description={description} path="/blog/" image="/og/blog.png" imageAlt="Notes from the build: the blog of Abdulwahid Hussen" jsonLd={jsonLd} loader={false} noindex={empty}>
+  <div class="atmos" aria-hidden="true"></div>
+  <Chrome page="page" />
+  {!empty && <Palette />}
+  <main id="main" class="bi">
+    <header class="bi__hero container">
+      <p class="label">Blog</p>
+      <h1 class="display bi__title rise" aria-label="Notes from the build">
+        {
+          titleLines.map((line, li) => (
+            <span class:list={["hero__line", li === 1 && "accent"]} aria-hidden="true">
+              {line.map((l) => (
+                <span class="ch" style={`--i:${l.i}`}>
+                  {l.c}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </h1>
+      <div class="bi__intro">
+        <p>Writing on AI products, agents, document intelligence and the systems that keep them honest.</p>
+        <div class="bi__links">
+        {!empty && (
+        <button type="button" class="bi__search" data-palette-open>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"></path></svg>
+          Search <kbd data-mod>Ctrl K</kbd>
+        </button>
+        )}
+        <a class="bi__rss" href="/rss.xml">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm-1-7a8 8 0 0 1 8 8h-2a6 6 0 0 0-6-6v-2Zm0-4a12 12 0 0 1 12 12h-2A10 10 0 0 0 4 10V8Z"></path></svg>
+          RSS feed
+        </a>
+        </div>
+      </div>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <p class="container bi__empty">The first post is on its way.</p>
+      ) : (
+        <>
+          <div class="bi__controls container" role="search">
+            <div class="chips" role="group" aria-label="Filter by category" data-chips>
+              <span class="chips__pill" aria-hidden="true" data-pill></span>
+              <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">
+                All
+              </button>
+              {CATEGORIES.map((c) => (
+                <button type="button" class="chip" data-filter={tagSlug(c)} aria-pressed="false">
+                  {c}
+                </button>
+              ))}
+            </div>
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z" />
+              </svg>
+              <span class="sr-only">Search posts</span>
+              <input type="search" placeholder="Search posts" data-search autocomplete="off" />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+          </div>
+
+          <section class="container" aria-label="Latest post">
+            <a class="feat" href={`/blog/${featured.id}/`} {...data(featured)} data-tilt>
+              <span class="feat__spot" aria-hidden="true" />
+              <div class="feat__media" style={`view-transition-name: cover-${featured.id}`}>
+                <PostCover post={featured} sizes="(max-width: 900px) 92vw, 56vw" eager />
+              </div>
+              <div class="feat__body">
+                <p class="meta">
+                  <span class="meta__new">Latest</span>
+                  <time datetime={featured.data.pubDate.toISOString()}>{formatShort(featured.data.pubDate)}</time>
+                  <span>{readingTime(featured.body)} min read</span>
+                </p>
+                <h2 class="feat__title" style={`view-transition-name: title-${featured.id}`}>
+                  {featured.data.title}
+                </h2>
+                <p class="feat__desc">{featured.data.description}</p>
+                <ul class="tags">
+                  {featured.data.tags.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+                <span class="feat__go">
+                  Read the post
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </span>
+              </div>
+            </a>
+          </section>
+
+          {rest.length > 0 && (
+            <section class="container" aria-label="All posts">
+              <ol class="list">
+                {rest.map((p) => (
+                  <li {...data(p)} class="reveal">
+                    <a class="item" href={`/blog/${p.id}/`} data-preview={p.id}>
+                      <time class="item__date" datetime={p.data.pubDate.toISOString()}>
+                        {formatShort(p.data.pubDate)}
+                      </time>
+                      <span class="item__main">
+                        <span class="item__title" style={`view-transition-name: title-${p.id}`}>
+                          {p.data.title}
+                        </span>
+                        <span class="item__desc">{p.data.description}</span>
+                      </span>
+                      <span class="item__side">
+                        <span class="item__tags">{p.data.tags.slice(0, 2).join(" / ")}</span>
+                        <span class="item__time">{readingTime(p.body)} min</span>
+                      </span>
+                      <span class="item__thumb" aria-hidden="true" style={`view-transition-name: cover-${p.id}`}>
+                        <PostCover post={p} sizes="240px" />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          {rest.length > 0 && (
+            <div class="peek" aria-hidden="true" data-peek>
+              {rest.map((p) => (
+                <span class="peek__item" data-peek-item={p.id}>
+                  <PostCover post={p} sizes="360px" />
+                </span>
+              ))}
+            </div>
+          )}
+          <p class="container bi__none" data-none hidden>
+            <span data-none-text>No posts match that yet.</span> <button type="button" data-clear>Show all posts</button>
+          </p>
+        </>
+      )
+    }
+
+    <footer class="container bfoot">
+      <span>© {new Date().getFullYear()} {site.name}</span>
+      <a href="/#contact">Have a project in mind? Get in touch</a>
+    </footer>
+  </main>
+</Base>
+
+<script>
+  import { initBlogIndex } from "../../scripts/blog";
+  initBlogIndex();
+</script>
+
+<style>
+  .bi {
+    padding-top: clamp(8rem, 16vw, 12rem);
+  }
+  .bi__hero .label {
+    margin: 0 0 1.4rem;
+  }
+  .bi__title {
+    margin: 0;
+    font-size: clamp(3.4rem, 10vw, 10.5rem);
+  }
+  .bi__title :global(.hero__line) {
+    display: block;
+  }
+  .bi__intro {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(1.8rem, 3.5vw, 3rem);
+  }
+  .bi__intro p {
+    margin: 0;
+    max-width: 38ch;
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .bi__rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.78;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .bi__rss:hover {
+    opacity: 1;
+    color: var(--orange);
+  }
+  .bi__rss svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+
+  .bi__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem 1.8rem;
+  }
+  .bi__search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0.7rem 0.6rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgba(183, 171, 152, 0.04);
+    color: var(--sand);
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .bi__search:hover {
+    border-color: var(--orange);
+    background: rgba(235, 89, 57, 0.08);
+  }
+  .bi__search svg {
+    width: 1rem;
+    height: 1rem;
+    fill: currentColor;
+  }
+  .bi__search kbd {
+    font-family: var(--f-display);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    opacity: 0.75;
+  }
+
+  /* controls */
+  .bi__controls {
+    position: sticky;
+    top: 0;
+    z-index: 36;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-block: 5.2rem 1rem;
+    transition: transform 0.45s var(--ease);
+  }
+  /* slides away while reading down, comes back on the first scroll up */
+  .bi__controls.is-hidden {
+    transform: translateY(-100%);
+  }
+  /* frosted bar that spans the full width once it sticks */
+  .bi__controls::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--pad) * -1) -0.5rem;
+    z-index: -1;
+    background: rgba(13, 13, 13, 0.78);
+    backdrop-filter: blur(16px) saturate(1.2);
+    -webkit-mask-image: linear-gradient(#000 85%, transparent);
+    mask-image: linear-gradient(#000 85%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .bi__controls.is-stuck::before {
+    opacity: 1;
+  }
+  /* one row that scrolls sideways instead of wrapping onto more lines */
+  .chips {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 2px;
+  }
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+  .chips[data-more] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+  /* the active-state pill slides between chips */
+  .chips__pill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-radius: 999px;
+    background: var(--sand);
+    opacity: 0;
+    transition:
+      transform 0.5s var(--ease),
+      width 0.5s var(--ease),
+      height 0.5s var(--ease),
+      opacity 0.3s;
+    pointer-events: none;
+  }
+  :global(html.js) .chips[data-ready] .chip.is-on {
+    background: transparent;
+    border-color: transparent;
+  }
+  .chip {
+    position: relative;
+    z-index: 1;
+  }
+  .chip {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--sand);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.5rem 0.95rem;
+    flex: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .chip span {
+    margin-left: 0.3rem;
+    opacity: 0.5;
+    font-size: 0.8em;
+  }
+  .chip:hover {
+    border-color: var(--sand);
+  }
+  .chip.is-on {
+    background: var(--sand);
+    border-color: var(--sand);
+    color: var(--ink);
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 0 0 auto;
+    width: min(100%, 19rem);
+    padding: 0.55rem 0.8rem 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    transition: border-color 0.3s;
+  }
+  .search:focus-within {
+    border-color: var(--orange);
+  }
+  .search svg {
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: var(--sand);
+    opacity: 0.6;
+    flex: none;
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    border: 0;
+    color: var(--sand);
+    font: inherit;
+    font-size: 0.95rem;
+  }
+  .search input:focus {
+    outline: none;
+  }
+  .search input::placeholder {
+    color: rgba(183, 171, 152, 0.5);
+  }
+  .search kbd {
+    font-family: var(--f-display);
+    font-size: 0.75rem;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    opacity: 0.6;
+  }
+
+  /* featured */
+  .feat {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    will-change: transform;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(0.8rem, 1.2vw, 1rem);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgba(183, 171, 152, 0.06), transparent 50%);
+    transition: border-color 0.4s, transform 0.6s var(--ease);
+  }
+  .feat:hover {
+    border-color: rgba(235, 89, 57, 0.6);
+  }
+  /* soft light that follows the cursor across the card */
+  .feat__spot {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(235, 89, 57, 0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .feat:hover .feat__spot {
+    opacity: 1;
+  }
+  .feat__media {
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .feat__media :global(.pc) {
+    transition: transform 1.2s var(--ease);
+  }
+  .feat:hover .feat__media :global(.pc) {
+    transform: scale(1.04);
+  }
+  .feat__body {
+    padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.5rem) 0;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1rem;
+    margin: 0 0 1.2rem;
+    font-size: 0.88rem;
+    opacity: 0.75;
+  }
+  .meta__new {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--orange);
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+  }
+  .feat__title {
+    margin: 0;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .feat__desc {
+    margin: 1.2rem 0 0;
+    max-width: 52ch;
+    line-height: 1.6;
+    opacity: 0.75;
+  }
+  .tags {
+    list-style: none;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tags li {
+    font-family: var(--f-display);
+    font-weight: 500;
+    font-size: 0.78rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .feat__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .feat__go svg,
+  .item__arrow svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    transition: transform 0.4s var(--ease);
+  }
+  .feat:hover .feat__go svg {
+    transform: translateX(4px);
+  }
+
+  /* list */
+  .list {
+    list-style: none;
+    margin: clamp(3rem, 6vw, 5rem) calc(var(--pad) * -1) 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .item {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) auto 7.5rem;
+    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+    padding: clamp(1.4rem, 2.5vw, 2rem) var(--pad);
+    border-bottom: 1px solid var(--line);
+  }
+  .item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--orange);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    transition: transform 0.45s var(--ease);
+  }
+  .item__date {
+    font-size: 0.88rem;
+    opacity: 0.6;
+  }
+  .item__main {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .item__title {
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 2.2vw, 2rem);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .item__desc {
+    max-width: 70ch;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    opacity: 0.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .item__side {
+    display: grid;
+    justify-items: end;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+    opacity: 0.65;
+    white-space: nowrap;
+  }
+  .item__thumb {
+    width: 7.5rem;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  @media (hover: hover) {
+    .item:hover::before,
+    .item:focus-visible::before {
+      transform: scaleY(1);
+    }
+    .item:hover,
+    .item:focus-visible {
+      color: var(--ink);
+    }
+    .item:hover .item__desc,
+    .item:hover .item__date,
+    .item:hover .item__side {
+      opacity: 0.85;
+    }
+  }
+  .item:focus-visible {
+    outline-offset: -3px;
+  }
+
+  /* cover preview that follows the cursor over the list */
+  .peek {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 25;
+    width: 300px;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.85;
+    transition:
+      opacity 0.3s,
+      scale 0.45s var(--ease);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+  }
+  .peek.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  .peek__item {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .peek__item.is-on {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .peek {
+      display: none;
+    }
+  }
+  /* with a mouse, the floating preview replaces the small thumbnail */
+  @media (hover: hover) and (min-width: 901px) {
+    .item {
+      grid-template-columns: 8rem minmax(0, 1fr) auto;
+    }
+    .item__thumb {
+      display: none;
+    }
+  }
+
+  .bi__none,
+  .bi__empty {
+    margin: 3rem 0 0;
+    font-size: 1.1rem;
+    opacity: 0.8;
+  }
+  .bi__none button {
+    font: inherit;
+    color: var(--orange);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid currentColor;
+    cursor: pointer;
+    padding: 0;
+  }
+  .bfoot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(6rem, 12vw, 10rem);
+    padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+  .bfoot a:hover {
+    color: var(--orange);
+  }
+
+  [data-post][hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 900px) {
+    .feat {
+      grid-template-columns: 1fr;
+    }
+    .feat__body {
+      padding: 0.5rem 0.6rem 0.8rem;
+    }
+    .item {
+      grid-template-columns: minmax(0, 1fr) 5.5rem;
+      gap: 0.6rem 1rem;
+    }
+    .item__date {
+      grid-column: 1 / -1;
+    }
+    .item__side {
+      grid-column: 1;
+      grid-row: 3;
+      justify-items: start;
+      display: flex;
+      gap: 1rem;
+    }
+    .item__thumb {
+      grid-column: 2;
+      grid-row: 2 / 4;
+      width: 5.5rem;
+    }
+    .bi__controls {
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-block: 4.6rem 0.75rem;
+    }
+    /* chips run edge to edge so the row reads as swipeable */
+    .chips {
+      flex-basis: 100%;
+      margin-inline: calc(var(--pad) * -1);
+      padding-inline: var(--pad);
+      scroll-padding-inline: var(--pad);
+    }
+    .chip {
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+    }
+    .search {
+      width: 100%;
+      padding-block: 0.45rem;
+    }
+    .search kbd {
+      display: none;
+    }
+  }
+</style>

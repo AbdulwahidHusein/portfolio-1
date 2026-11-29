@@ -1,0 +1,110 @@
+---
+/**
+ * A post's cover: the image if the post has one, otherwise a generated
+ * typographic cover built from its first tag and title, so every post
+ * looks deliberate without needing artwork.
+ */
+import { Image } from "astro:assets";
+import type { Post } from "../../lib/blog";
+
+interface Props {
+  post: Post;
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+}
+const { post, sizes, eager = false, class: cls } = Astro.props;
+const { cover, coverAlt, title, tags } = post.data;
+// A stable variant per post so generated covers differ from each other.
+const variant = [...post.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
+const words = title.replace(/[:"“”]/g, "").split(/\s+/).slice(0, 4).join(" ");
+---
+
+{
+  cover ? (
+    <Image
+      src={cover}
+      alt={coverAlt ?? ""}
+      widths={[480, 800, 1200, 1600]}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      class:list={["pc pc--img", cls]}
+    />
+  ) : (
+    <div class:list={["pc pc--gen", `pc--v${variant}`, cls]} role="img" aria-label={coverAlt ?? title}>
+      <span class="pc__tag">{tags[0] ?? "Notes"}</span>
+      <span class="pc__words" aria-hidden="true">
+        {words}
+      </span>
+      <span class="pc__grid" aria-hidden="true" />
+    </div>
+  )
+}
+
+<style>
+  .pc {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+  .pc--gen {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 85% 10%, rgba(235, 89, 57, 0.55), transparent 55%),
+      radial-gradient(80% 80% at 10% 110%, rgba(183, 171, 152, 0.22), transparent 60%),
+      #151413;
+    container-type: inline-size;
+  }
+  .pc--v1 {
+    background:
+      radial-gradient(110% 80% at 10% 0%, rgba(235, 89, 57, 0.5), transparent 55%),
+      radial-gradient(90% 90% at 100% 100%, rgba(183, 171, 152, 0.18), transparent 60%),
+      #141312;
+  }
+  .pc--v2 {
+    background:
+      conic-gradient(from 210deg at 70% 40%, rgba(235, 89, 57, 0.45), transparent 30%, rgba(183, 171, 152, 0.15) 60%, transparent 80%),
+      #131211;
+  }
+  .pc__grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(183, 171, 152, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(183, 171, 152, 0.07) 1px, transparent 1px);
+    background-size: 28px 28px;
+    -webkit-mask-image: radial-gradient(ellipse at 60% 40%, #000, transparent 75%);
+    mask-image: radial-gradient(ellipse at 60% 40%, #000, transparent 75%);
+  }
+  .pc__tag {
+    position: absolute;
+    left: 6cqi;
+    top: 6cqi;
+    z-index: 1;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: max(0.7rem, 2.2cqi);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--sand);
+    opacity: 0.8;
+  }
+  .pc__words {
+    position: absolute;
+    left: 6cqi;
+    right: 6cqi;
+    bottom: 5cqi;
+    z-index: 1;
+    font-family: var(--f-display);
+    font-weight: 600;
+    font-size: 9cqi;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    color: var(--sand);
+  }
+</style>

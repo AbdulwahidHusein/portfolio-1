@@ -14,6 +14,56 @@ Everything the site says lives in [`src/content.ts`](src/content.ts): each line 
 and an `alt` (orange-layer) version. Search for `TODO(abdulwahid)` for what's waiting on real details.
 
 
+## Writing a blog post
+
+Add a markdown file to `src/blog/`. The file name becomes the URL:
+`src/blog/my-new-post.md` → `/blog/my-new-post/`.
+
+```md
+---
+title: "Your post title"
+description: "One or two sentences. Used on the blog index, Google and social cards."
+pubDate: 2026-12-01
+tags: ["LLMs", "AI Agents"]      # from src/categories.ts; first is the main one
+cover: "../assets/blog/cover.png" # optional; otherwise a cover is generated
+coverAlt: "What the image shows"
+draft: false                       # true = only visible in npm run dev
+---
+
+Write normally in markdown: headings, lists, links, tables, quotes, images and
+fenced code blocks (with a language, e.g. ```ts) all have their own styling.
+```
+
+Each post gets a reading-time estimate, a table of contents (from `##` and `###`
+headings), syntax highlighting with copy buttons, share links, previous/next
+navigation, BlogPosting + Breadcrumb structured data, Open Graph tags, its own
+1200×630 share image (`/og/<slug>.png`, generated at build time), and an entry
+in `/rss.xml`, `/llms.txt` and the sitemap. Nothing else needs to change.
+
+SEO tips for posts: put the main search phrase in the title (under ~60
+characters reads best in Google) and in the first paragraph, keep the
+description to 140–160 characters, use `##` headings that say what each
+section answers, and link to related posts or projects.
+
+## SEO
+
+- While `src/blog/` has no published posts, `/blog/` is `noindex` and left out
+  of the sitemap (an empty page is thin content). Both switch on automatically
+  with the first post.
+- Home page: one `h1` (name + headline), real `h2`/`h3` section headings,
+  Person + WebSite + ProfilePage JSON-LD. The orange joke layer is
+  `aria-hidden` and `data-nosnippet`, so its copy never shows in Google
+  snippets.
+- Share images are rendered at build time from `src/lib/og.ts`
+  (`/og-image.png`, `/og/blog.png`, `/og/<post>.png`).
+- `/llms.txt` is generated from `src/content.ts` (Google Search doesn't use it;
+  other AI assistants may).
+- `vercel.json` redirects to trailing-slash URLs so each page has one address,
+  and caches `/_astro/*` assets for a year.
+- After deploying: add the site in Google Search Console (the verification file
+  is already in `public/`), submit `https://abdulwahidhussen.com/sitemap-index.xml`,
+  and do the same in Bing Webmaster Tools.
+
 ## Commands
 
 ```bash

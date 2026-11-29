@@ -20,6 +20,7 @@ type K = {
   projects: { name: string; problem: string; contribution: string | null; stack: string[]; link: string | null }[];
   roles: { company: string; title: string; dates: string; summary: string }[];
   about: string[];
+  testimonials?: { pull: string; quote: string; name: string; role: string; company: string }[];
 };
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -89,6 +90,9 @@ export function initAgent() {
 
     if (has(q, ["intro", "introduc", "hire", "hiring", "contact", "reach", "email", "talk to", "meet", "connect", "job", "role for", "opportunit", "collaborat", "freelanc"]))
       return "INTRO";
+
+    if (k.testimonials?.length && has(q, ["testimonial", "review", "recommend", "reference", "feedback", "clients say", "people say", "worked with him"]))
+      return k.testimonials.map((t) => `“${t.pull}” (${t.name}, ${t.role}, ${t.company})`).join("\n\n");
 
     const proj = k.projects.find((p) => {
       const n = norm(p.name).trim();
