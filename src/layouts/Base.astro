@@ -1,6 +1,7 @@
 ---
 import { site, roles } from "../content";
 import { CATEGORIES } from "../categories";
+import Analytics from "@vercel/analytics/astro";
 // Preload the two variable fonts so the headline paints in Jost, not a fallback.
 import jostUrl from "@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url";
 import nunitoUrl from "@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2?url";
@@ -180,5 +181,6 @@ const robots = noindex ? "noindex, follow" : "index, follow, max-image-preview:l
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
+    <Analytics />
   </body>
 </html>
