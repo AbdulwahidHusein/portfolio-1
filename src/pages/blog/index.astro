@@ -42,7 +42,7 @@ const data = (p: (typeof posts)[number]) => ({
 });
 ---
 
-<Base title={`AI Engineering Blog: ${site.name}`} description={description} path="/blog/" image="/og/blog.png" imageAlt="Notes from the build: the blog of Abdulwahid Hussen" jsonLd={jsonLd} loader={false} noindex={empty}>
+<Base title={`AI Engineering Blog: ${site.name}`} description={description} path="/blog/" image="/og/blog.png" imageAlt="Notes from the build: the blog of Abdulwahid Hussen" jsonLd={jsonLd} loader={false} noindex={empty} themeable>
   <div class="atmos" aria-hidden="true"></div>
   <Chrome page="page" />
   {!empty && <Palette />}
@@ -259,7 +259,7 @@ const data = (p: (typeof posts)[number]) => ({
     padding: 0.6rem 0.7rem 0.6rem 1rem;
     border-radius: 999px;
     border: 1px solid var(--line);
-    background: rgba(183, 171, 152, 0.04);
+    background: rgb(var(--sand-rgb) / 0.04);
     color: var(--sand);
     font-family: var(--f-display);
     font-weight: 600;
@@ -311,7 +311,7 @@ const data = (p: (typeof posts)[number]) => ({
     position: absolute;
     inset: 0 calc(var(--pad) * -1) -0.5rem;
     z-index: -1;
-    background: rgba(13, 13, 13, 0.78);
+    background: rgb(var(--ink-rgb) / 0.78);
     backdrop-filter: blur(16px) saturate(1.2);
     -webkit-mask-image: linear-gradient(#000 85%, transparent);
     mask-image: linear-gradient(#000 85%, transparent);
@@ -426,7 +426,7 @@ const data = (p: (typeof posts)[number]) => ({
     outline: none;
   }
   .search input::placeholder {
-    color: rgba(183, 171, 152, 0.5);
+    color: rgb(var(--sand-rgb) / 0.5);
   }
   .search kbd {
     font-family: var(--f-display);
@@ -453,7 +453,7 @@ const data = (p: (typeof posts)[number]) => ({
     padding: clamp(0.8rem, 1.2vw, 1rem);
     border: 1px solid var(--line);
     border-radius: 22px;
-    background: linear-gradient(160deg, rgba(183, 171, 152, 0.06), transparent 50%);
+    background: linear-gradient(160deg, rgb(var(--sand-rgb) / 0.06), transparent 50%);
     transition: border-color 0.4s, transform 0.6s var(--ease);
   }
   .feat:hover {
@@ -663,7 +663,7 @@ const data = (p: (typeof posts)[number]) => ({
     transition:
       opacity 0.3s,
       scale 0.45s var(--ease);
-    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 30px 80px -20px var(--shadow);
   }
   .peek.is-on {
     opacity: 1;

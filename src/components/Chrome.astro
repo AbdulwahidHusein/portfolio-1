@@ -44,6 +44,14 @@ const to = (hash: string) => (home ? hash : `/${hash}`);
       </a>
     )
   }
+  {
+    !home && (
+      <button type="button" class="nav__theme" data-theme-toggle aria-label="Switch to light theme" title="Switch theme">
+        <svg class="nav__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"></path></svg>
+        <svg class="nav__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.6A8.3 8.3 0 0 1 9.4 3.8a8.3 8.3 0 1 0 10.8 10.8Z"></path></svg>
+      </button>
+    )
+  }
   <a href={to("#contact")} data-nav="contact" class="nav__cta">
     Contact me<svg class="nav__cta-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
   </a>
@@ -86,7 +94,7 @@ const to = (hash: string) => (home ? hash : `/${hash}`);
     height: 6.5rem;
     z-index: 35;
     pointer-events: none;
-    background: linear-gradient(var(--ink) 55%, rgba(13, 13, 13, 0.85) 75%, transparent);
+    background: linear-gradient(var(--ink) 55%, rgb(var(--ink-rgb) / 0.85) 75%, transparent);
   }
   .rail[hidden],
   .side[hidden] {
@@ -188,6 +196,59 @@ const to = (hash: string) => (home ? hash : `/${hash}`);
   .nav a:not(.nav__cta):not(.nav__upwork):hover {
     color: var(--orange);
   }
+  /* theme toggle (blog pages): shows the theme you'll switch to */
+  .nav__theme {
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: rgb(var(--ink-rgb) / 0.5);
+    color: var(--sand);
+    cursor: pointer;
+    transition:
+      border-color 0.3s,
+      color 0.3s,
+      transform 0.4s var(--ease);
+  }
+  .nav__theme:hover,
+  .nav__theme:focus-visible {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+  .nav__theme:active {
+    transform: scale(0.92);
+  }
+  .nav__theme svg {
+    grid-area: 1 / 1;
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition:
+      opacity 0.35s,
+      rotate 0.5s var(--ease),
+      scale 0.5s var(--ease);
+  }
+  .nav__moon {
+    opacity: 0;
+    rotate: -60deg;
+    scale: 0.6;
+  }
+  :global(html[data-theme="light"]) .nav__sun {
+    opacity: 0;
+    rotate: 60deg;
+    scale: 0.6;
+  }
+  :global(html[data-theme="light"]) .nav__moon {
+    opacity: 1;
+    rotate: 0deg;
+    scale: 1;
+  }
   .nav .nav__cta {
     opacity: 1;
     display: inline-flex;
@@ -214,7 +275,7 @@ const to = (hash: string) => (home ? hash : `/${hash}`);
     gap: 0.55rem;
     padding: 0.45rem 1.1rem 0.45rem 0.45rem;
     border-radius: 999px;
-    border: 1px solid rgba(183, 171, 152, 0.35);
+    border: 1px solid rgb(var(--sand-rgb) / 0.35);
     color: var(--sand);
     transition:
       border-color 0.3s,
@@ -327,3 +388,29 @@ const to = (hash: string) => (home ? hash : `/${hash}`);
     }
   }
 </style>
+
+<script>
+  // Blog light/dark toggle. Dark is the default; the choice is remembered.
+  const root = document.documentElement;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const sync = (btn: HTMLButtonElement) => {
+    const light = root.dataset.theme === "light";
+    btn.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+    btn.setAttribute("aria-pressed", String(light));
+  };
+  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+    sync(btn);
+    btn.addEventListener("click", () => {
+      const light = root.dataset.theme !== "light";
+      root.classList.add("theme-anim");
+      if (light) root.dataset.theme = "light";
+      else delete root.dataset.theme;
+      meta?.setAttribute("content", light ? "#f4efe6" : "#0d0d0d");
+      try {
+        localStorage.setItem("theme", light ? "light" : "dark");
+      } catch {}
+      sync(btn);
+      setTimeout(() => root.classList.remove("theme-anim"), 400);
+    });
+  });
+</script>

@@ -23,6 +23,8 @@ interface Props {
   /** Show the intro loader (home page only). */
   loader?: boolean;
   noindex?: boolean;
+  /** Blog pages: honour the reader's saved light/dark choice (dark by default). */
+  themeable?: boolean;
   /** Home page: mark the page up as the person's profile. */
   profile?: boolean;
 }
@@ -38,6 +40,7 @@ const {
   article,
   loader = true,
   noindex = false,
+  themeable = false,
   profile = false,
 } = Astro.props;
 
@@ -145,6 +148,20 @@ const robots = noindex ? "noindex, follow" : "index, follow, max-image-preview:l
     <meta name="twitter:image:alt" content={imageAlt} />
 
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+
+    {
+      themeable && (
+        <script is:inline>
+          // Before first paint, so a light-mode reader never sees a dark flash.
+          try {
+            if (localStorage.getItem("theme") === "light") {
+              document.documentElement.dataset.theme = "light";
+              document.querySelector('meta[name="theme-color"]').content = "#f4efe6";
+            }
+          } catch (e) {}
+        </script>
+      )
+    }
 
     {
       loader ? (

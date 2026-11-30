@@ -27,7 +27,18 @@
   --sand: #b7ab98;
   --sand-dim: #4d4a45;
   --orange: #eb5939;
-  --line: rgba(183, 171, 152, 0.16);
+  /* channels, so translucent tints follow the theme: rgb(var(--sand-rgb) / 0.1) */
+  --ink-rgb: 13 13 13;
+  --sand-rgb: 183 171 152;
+  --sand-hi: #efe7da; /* headings and emphasis, a step brighter than body text */
+  --text: #d6cdbe; /* long-form reading text */
+  --code-bg: #1c1b19;
+  --code-text: #f0c9b9;
+  --panel-rgb: 24 23 21;
+  --scrim: rgba(8, 8, 8, 0.6);
+  --shadow: rgba(0, 0, 0, 0.9);
+  --line: rgb(var(--sand-rgb) / 0.16);
+  color-scheme: dark;
 
   --f-display: "Jost Variable", "Jost Fallback", sans-serif;
   --f-body: "Nunito Sans Variable", "Nunito Fallback", system-ui, sans-serif;
@@ -39,6 +50,35 @@
   --t-hero: clamp(3.4rem, 8.4vw, 8.6rem);
   --t-statement: clamp(2rem, 4.6vw, 4.6rem);
   --t-row: clamp(2.4rem, 7vw, 7.4rem);
+}
+
+/* Light theme, used on blog pages when the reader picks it (dark is the default).
+   Warm paper and ink: the same sand/orange brand, inverted. */
+html[data-theme="light"] {
+  --ink: #f4efe6;
+  --sand: #2a2621;
+  --sand-dim: #9a907f;
+  --orange: #c8441f;
+  --ink-rgb: 244 239 230;
+  --sand-rgb: 42 38 33;
+  --sand-hi: #0d0d0d;
+  --text: #322d27;
+  --code-bg: #ebe3d6;
+  --code-text: #9c3415;
+  --panel-rgb: 255 252 246;
+  --scrim: rgba(60, 45, 30, 0.22);
+  --shadow: rgba(70, 50, 30, 0.22);
+  color-scheme: light;
+}
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    fill 0.35s ease !important;
 }
 
 html {

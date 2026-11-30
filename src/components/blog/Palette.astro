@@ -50,7 +50,7 @@ const index = posts.map((p) => ({
   .pal__scrim {
     position: absolute;
     inset: 0;
-    background: rgba(8, 8, 8, 0.6);
+    background: var(--scrim);
     backdrop-filter: blur(10px) saturate(1.2);
     animation: palfade 0.25s ease both;
   }
@@ -58,10 +58,10 @@ const index = posts.map((p) => ({
     position: relative;
     width: min(100%, 40rem);
     border-radius: 20px;
-    background: rgba(24, 23, 21, 0.92);
-    border: 1px solid rgba(183, 171, 152, 0.18);
+    background: rgb(var(--panel-rgb) / 0.92);
+    border: 1px solid rgb(var(--sand-rgb) / 0.18);
     box-shadow:
-      0 40px 120px -30px rgba(0, 0, 0, 0.9),
+      0 40px 120px -30px var(--shadow),
       0 0 0 1px rgba(235, 89, 57, 0.06),
       inset 0 1px 0 rgba(255, 255, 255, 0.04);
     overflow: hidden;
@@ -72,7 +72,7 @@ const index = posts.map((p) => ({
     align-items: center;
     gap: 0.8rem;
     padding: 1.1rem 1.2rem;
-    border-bottom: 1px solid rgba(183, 171, 152, 0.12);
+    border-bottom: 1px solid rgb(var(--sand-rgb) / 0.12);
   }
   .pal__input svg {
     width: 1.2rem;
@@ -85,7 +85,7 @@ const index = posts.map((p) => ({
     min-width: 0;
     background: none;
     border: 0;
-    color: #efe7da;
+    color: var(--sand-hi);
     font-family: var(--f-display);
     font-size: 1.2rem;
     letter-spacing: -0.01em;
@@ -94,15 +94,15 @@ const index = posts.map((p) => ({
     outline: none;
   }
   .pal__input input::placeholder {
-    color: rgba(183, 171, 152, 0.45);
+    color: rgb(var(--sand-rgb) / 0.45);
   }
   .pal kbd {
     font-family: var(--f-display);
     font-size: 0.72rem;
     padding: 0.15rem 0.45rem;
-    border: 1px solid rgba(183, 171, 152, 0.22);
+    border: 1px solid rgb(var(--sand-rgb) / 0.22);
     border-radius: 6px;
-    color: rgba(183, 171, 152, 0.75);
+    color: rgb(var(--sand-rgb) / 0.75);
     cursor: default;
   }
   .pal__input kbd {
@@ -131,11 +131,11 @@ const index = posts.map((p) => ({
     font-weight: 600;
     font-size: 1.02rem;
     letter-spacing: -0.015em;
-    color: #efe7da;
+    color: var(--sand-hi);
   }
   .pal__results :global(.r__meta) {
     font-size: 0.8rem;
-    color: rgba(183, 171, 152, 0.65);
+    color: rgb(var(--sand-rgb) / 0.65);
   }
   .pal__results :global(mark) {
     background: none;
@@ -143,15 +143,15 @@ const index = posts.map((p) => ({
   }
   .pal__results :global(.r__empty) {
     padding: 1.4rem 0.9rem;
-    color: rgba(183, 171, 152, 0.7);
+    color: rgb(var(--sand-rgb) / 0.7);
   }
   .pal__foot {
     display: flex;
     gap: 1.2rem;
     padding: 0.7rem 1.2rem;
-    border-top: 1px solid rgba(183, 171, 152, 0.1);
+    border-top: 1px solid rgb(var(--sand-rgb) / 0.1);
     font-size: 0.78rem;
-    color: rgba(183, 171, 152, 0.6);
+    color: rgb(var(--sand-rgb) / 0.6);
   }
   .pal__foot kbd {
     margin-right: 0.2rem;

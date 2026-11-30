@@ -40,7 +40,7 @@
   border-radius: 50%;
   background:
     radial-gradient(closest-side, rgba(235, 89, 57, 0.22), transparent 70%),
-    radial-gradient(closest-side at 30% 60%, rgba(183, 171, 152, 0.1), transparent 70%);
+    radial-gradient(closest-side at 30% 60%, rgb(var(--sand-rgb) / 0.1), transparent 70%);
   filter: blur(40px);
   animation: aurora 22s ease-in-out infinite alternate;
 }
@@ -121,4 +121,13 @@
   kbd[data-mod] {
     display: none;
   }
+}
+
+/* light theme: a softer glow and a lighter grain on paper */
+html[data-theme="light"] .atmos::before {
+  opacity: 0.55;
+}
+html[data-theme="light"] .atmos::after {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
 }

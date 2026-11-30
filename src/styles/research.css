@@ -9,9 +9,9 @@
 .prose {
   --f-body: "Nunito Sans Variable", "Noto Sans Ethiopic Variable", "Nunito Fallback", system-ui, sans-serif;
   --f-display: "Jost Variable", "Noto Sans Ethiopic Variable", "Jost Fallback", sans-serif;
-  --pass: #b7ab98;
-  --part: #7d735f;
-  --fail: #eb5939;
+  --pass: var(--sand);
+  --part: var(--sand-dim);
+  --fail: var(--orange);
 }
 .prose :is(.kpis, .hm, .versus, .callout, .profiles) {
   margin-block: 2.4em;
@@ -86,7 +86,7 @@
   justify-content: center;
   text-align: center;
   line-height: 1.2;
-  background: rgba(183, 171, 152, 0.05);
+  background: rgb(var(--sand-rgb) / 0.05);
 }
 .prose .hm__head:first-child {
   align-items: flex-start;
@@ -139,9 +139,9 @@
   color: var(--ink);
 }
 .prose .hm__cell .h {
-  background: repeating-linear-gradient(135deg, rgba(183, 171, 152, 0.28) 0 4px, rgba(183, 171, 152, 0.1) 4px 8px);
+  background: repeating-linear-gradient(135deg, rgb(var(--sand-rgb) / 0.28) 0 4px, rgb(var(--sand-rgb) / 0.1) 4px 8px);
   color: var(--sand);
-  box-shadow: inset 0 0 0 1px rgba(183, 171, 152, 0.45);
+  box-shadow: inset 0 0 0 1px rgb(var(--sand-rgb) / 0.45);
 }
 .prose .hm__cell .f {
   background: var(--fail);
@@ -155,7 +155,7 @@
   font-family: var(--f-display);
   font-weight: 600;
   border-bottom: 0 !important;
-  background: rgba(183, 171, 152, 0.05);
+  background: rgb(var(--sand-rgb) / 0.05);
 }
 .prose .hm__rate {
   flex-direction: column;
@@ -172,7 +172,7 @@
   max-width: 3.4rem;
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--orange) var(--w), rgba(183, 171, 152, 0.15) var(--w));
+  background: linear-gradient(90deg, var(--orange) var(--w), rgb(var(--sand-rgb) / 0.15) var(--w));
 }
 .prose .hm__legend {
   display: flex;
@@ -194,8 +194,8 @@
 }
 .prose .hm__legend .p { background: var(--pass); }
 .prose .hm__legend .h {
-  background: repeating-linear-gradient(135deg, rgba(183, 171, 152, 0.45) 0 3px, rgba(183, 171, 152, 0.12) 3px 6px);
-  box-shadow: inset 0 0 0 1px rgba(183, 171, 152, 0.5);
+  background: repeating-linear-gradient(135deg, rgb(var(--sand-rgb) / 0.45) 0 3px, rgb(var(--sand-rgb) / 0.12) 3px 6px);
+  box-shadow: inset 0 0 0 1px rgb(var(--sand-rgb) / 0.5);
 }
 .prose .hm__legend .f { background: var(--fail); }
 
@@ -225,7 +225,7 @@
   display: grid;
   gap: 0.6rem;
   align-content: start;
-  background: rgba(183, 171, 152, 0.03);
+  background: rgb(var(--sand-rgb) / 0.03);
 }
 .prose .ans header {
   display: flex;
@@ -413,7 +413,7 @@
   position: relative;
   height: 1.45rem;
   border-radius: 0.4rem;
-  background: rgba(183, 171, 152, 0.07);
+  background: rgb(var(--sand-rgb) / 0.07);
   overflow: hidden;
 }
 .prose .gap__bar::before {
@@ -457,14 +457,14 @@
 
 /* heatmap task names link to the prompt appendix */
 .prose .hm__task a {
-  color: inherit;
-  text-decoration: none;
+  color: inherit !important;
+  text-decoration: none !important;
   background: none;
-  border-bottom: 1px dotted rgba(183, 171, 152, 0.4);
+  border-bottom: 1px dotted rgb(var(--sand-rgb) / 0.4);
 }
 .prose .hm__task a:hover,
 .prose .hm__task a:focus-visible {
-  color: var(--orange);
+  color: var(--orange) !important;
   border-color: var(--orange);
 }
 
@@ -539,7 +539,7 @@
   margin: 0.2rem 0 0.8rem;
   padding: 1rem 1.1rem;
   border-radius: 0.8rem;
-  background: rgba(183, 171, 152, 0.05);
+  background: rgb(var(--sand-rgb) / 0.05);
   border: 1px solid var(--line);
   font-size: 0.98rem;
   line-height: 1.7;
