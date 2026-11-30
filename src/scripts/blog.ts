@@ -421,15 +421,22 @@ export function initPost() {
     addEventListener("scroll", () => !pop.hidden && getSelection()?.isCollapsed && hide(), { passive: true });
   }
 
-  // Smooth in-page jumps from the table of contents
-  if (!reduce)
-    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-      a.addEventListener("click", (e) => {
-        const el = document.getElementById(a.getAttribute("href")!.slice(1));
-        if (!el) return;
-        e.preventDefault();
-        el.scrollIntoView({ behavior: "smooth" });
-        history.replaceState(null, "", a.getAttribute("href"));
-      }),
-    );
+  // A link to a collapsed <details> (e.g. the prompt appendix) opens it first
+  const openTarget = (id: string) => {
+    const el = document.getElementById(id);
+    if (el instanceof HTMLDetailsElement) el.open = true;
+    return el;
+  };
+  if (location.hash) openTarget(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+
+  // In-page jumps from the table of contents and the heatmap
+  document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
+    a.addEventListener("click", (e) => {
+      const el = openTarget(a.getAttribute("href")!.slice(1));
+      if (!el) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+      history.replaceState(null, "", a.getAttribute("href"));
+    }),
+  );
 }

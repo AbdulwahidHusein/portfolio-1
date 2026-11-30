@@ -8,6 +8,7 @@ import { site } from "../../content";
 import { getPosts, readingTime, formatDate, formatShort, type Post } from "../../lib/blog";
 import Palette from "../../components/blog/Palette.astro";
 import "../../styles/blog.css";
+import "../../styles/research.css";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
