@@ -6,7 +6,6 @@
  */
 import { Image } from "astro:assets";
 import { site, hero, about, services, experience, history, workIntro, projects, motto, connect, channels, contactHeading, testimonials, testimonialsAlt, testimonialsLabel } from "../content";
-import Agent from "./Contact.astro";
 import Chapters from "./Chapters.astro";
 import ChannelIcon from "./ChannelIcon.astro";
 
@@ -332,10 +331,6 @@ const H3 = alt ? "div" : "h3";
     }
   </ul>
 
-  <div class="agent-wrap" id={alt ? undefined : "agent"}>
-    <p class="label">Ask my agent</p>
-    {alt ? <div class="agent-ghost" data-grow><p class="statement statement--sm">It answers from this page only. It does not know my salary expectations.</p></div> : <Agent />}
-  </div>
 
   <footer class="foot">
     <span>© {new Date().getFullYear()} {site.name}</span>
@@ -1243,16 +1238,7 @@ const H3 = alt ? "div" : "h3";
     opacity: 1;
     color: var(--orange);
   }
-  .agent-wrap {
-    margin-top: clamp(5rem, 10vw, 8rem);
-    max-width: 52rem;
-  }
-  .agent-wrap > .label {
-    margin: 0 0 1.5rem;
-  }
-  .agent-ghost {
-    min-height: 30rem;
-  }
+
   .foot {
     display: flex;
     justify-content: space-between;

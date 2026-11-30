@@ -14,10 +14,18 @@ export async function getPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
-/** Minutes to read, at ~230 words per minute; code blocks count a bit less. */
+/** Minutes to read, at ~230 words per minute (appendices and markup excluded); code blocks count a bit less. */
 export function readingTime(body = ""): number {
   const code = (body.match(/```[\s\S]*?```/g) ?? []).join(" ");
-  const prose = body.replace(/```[\s\S]*?```/g, " ");
+  // Reference material (a collapsed <details> appendix) and HTML blocks are
+  // skimmed, not read, so they don't count toward the estimate.
+  const prose = body
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/<details[\s\S]*?<\/details>/g, " ")
+    // charts, tables and cards are glanced at, not read word by word
+    .split(/\n\s*\n/)
+    .filter((chunk) => !chunk.trim().startsWith("<"))
+    .join("\n");
   const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words(prose) / 230 + words(code) / 400));
 }

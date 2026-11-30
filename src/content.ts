@@ -369,7 +369,6 @@ export const channels: Channel[] = [
 export const connect = [
   { label: "GitHub", href: site.social.github, alt: "Where the code lives" },
   { label: "LinkedIn", href: site.social.linkedin, alt: "Serious me" },
-  { label: "Ask my agent", href: "#agent", alt: "It knows everything on this page" },
 ];
 
 /* ---------- used by the contact agent ---------- */
